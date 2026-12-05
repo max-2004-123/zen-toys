@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pluvio — 雨夜窗畔</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-scene="tokyo">
+  <canvas id="rain-canvas"></canvas>
+
+  <!-- Subtle Top-Left Clock & Scene Title -->
+  <header class="hud-header ui-element">
+    <div class="clock-card">
+      <div class="clock-time" id="clock-time">23:45</div>
+      <div class="clock-meta">
+        <span class="scene-dot"></span>
+        <span id="scene-label">東京雨夜 · 窗畔漫思</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top-Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="scene-switcher" role="group" aria-label="窗外風景">
+      <button class="scene-btn active" data-scene="tokyo">東京雨夜</button>
+      <button class="scene-btn" data-scene="cafe">深夜咖啡</button>
+      <button class="scene-btn" data-scene="forest">山林夜雨</button>
+    </div>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉雨夜環境音 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-mixer" title="環境音與天氣面板 (S)" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Weather & Audio Mixer Drawer -->
+  <aside class="mixer-drawer ui-element" id="mixer-drawer" aria-hidden="true">
+    <div class="drawer-section">
+      <div class="section-header">
+        <h2>天氣與窗景</h2>
+        <button class="text-btn" id="btn-lightning">觸發閃電</button>
+      </div>
+
+      <div class="slider-group">
+        <label><span>雨勢強度</span><output id="val-rain">60%</output></label>
+        <input type="range" id="param-rain" min="10" max="100" step="1" value="60" />
+      </div>
+
+      <div class="slider-group">
+        <label><span>風向偏移</span><output id="val-wind">15°</output></label>
+        <input type="range" id="param-wind" min="-40" max="40" step="1" value="15" />
+      </div>
+
+      <div class="slider-group">
+        <label><span>霧氣厚度</span><output id="val-fog">58%</output></label>
+        <input type="range" id="param-fog" min="0" max="90" step="1" value="58" />
+      </div>
+
+      <div class="toggle-row">
+        <span>霧氣自動凝結</span>
+        <input type="checkbox" id="param-refog" checked />
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-header">
+        <h2>環境音混音台</h2>
+        <span class="audio-badge" id="audio-status-badge">靜音中</span>
+      </div>
+
+      <div class="slider-group">
+        <label><span>雨聲滴答</span><output id="val-vol-rain">75%</output></label>
+        <input type="range" id="vol-rain" min="0" max="100" step="1" value="75" />
+      </div>
+
+      <div class="slider-group">
+        <label><span>遠處雷鳴</span><output id="val-vol-thunder">45%</output></label>
+        <input type="range" id="vol-thunder" min="0" max="100" step="1" value="45" />
+      </div>
+
+      <div class="slider-group">
+        <label><span>暖爐劈啪</span><output id="val-vol-fire">35%</output></label>
+        <input type="range" id="vol-fire" min="0" max="100" step="1" value="35" />
+      </div>
+
+      <div class="slider-group">
+        <label><span>深夜電鋼琴 (Lo-fi)</span><output id="val-vol-lofi">45%</output></label>
+        <input type="range" id="vol-lofi" min="0" max="100" step="1" value="45" />
+      </div>
+    </div>
+
+    <p class="shortcut-hint">
+      在玻璃上拖曳可擦開霧氣 · <code>W</code> 啟動雨刷 · <code>F</code> 重新起霧 · <code>M</code> 音效 · <code>H</code> 純享模式
+    </p>
+  </aside>
+
+  <!-- Bottom Floating Dock -->
+  <nav class="action-dock ui-element" aria-label="互動操作">
+    <button class="dock-btn active" data-mode="wipe" title="拖曳擦開玻璃霧氣 (1)">
+      <span class="dock-icon">◌</span>
+      <span>擦霧畫畫</span>
+    </button>
+    <button class="dock-btn" data-mode="drop" title="點擊或拖曳在玻璃加上大水珠 (2)">
+      <span class="dock-icon">💧</span>
+      <span>點滴造雨</span>
+    </button>
+    <div class="dock-divider"></div>
+    <button class="dock-btn" id="btn-wiper" title="啟動雨刷清除水珠與霧氣 (W)">
+      <span class="dock-icon">⟋</span>
+      <span>雨刷</span>
+    </button>
+    <button class="dock-btn" id="btn-refog" title="讓窗戶重新起霧 (F)">
+      <span class="dock-icon">☁</span>
+      <span>起霧</span>
+    </button>
+  </nav>
+
+  <!-- Audio Hint Toast (fades out once user interacts or enables audio) -->
+  <button class="audio-prompt ui-element" id="audio-prompt">
+    🎧 點此開啟雨聲與 Lo-fi 沉浸音效
+  </button>
+
+  <!-- Zen Restore Pill -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="soundscape.js"></script>
+  <script src="rain-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
