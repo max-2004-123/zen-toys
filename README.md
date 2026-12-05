@@ -3,7 +3,7 @@
 免建置、打開瀏覽器就能直接玩的兩個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
-- **入口**：`index.html`（若開啟 GitHub Pages：[`/`](https://max-2004-123.github.io/-/)）
+- **入口**：`index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)）
 - **特色**：
   - 三種生態主題一鍵切換：**深海秘境**、**錦鯉禪池**、**星際螢光**
   - Spatial Grid 最佳化的 Boids 群游物理與多節點游動軀幹／尾鰭
@@ -11,7 +11,7 @@
   - 即時參數面板、四組行為預設、Web Audio 療癒音效與純享模式（`H`）
 
 ## 2. Pluvio — 雨夜窗畔（Rainy Window）
-- **入口**：`rainy-window/index.html`（若開啟 GitHub Pages：[`/rainy-window/`](https://max-2004-123.github.io/-/rainy-window/)）
+- **入口**：`rainy-window/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/rainy-window/`](https://max-2004-123.github.io/zen-toys/rainy-window/)）
 - **特色**：
   - 三種窗外雨景：**東京雨夜**、**深夜咖啡**、**山林夜雨**（含動態車燈散景與閃電）
   - 真實感雨滴累積融合、重力蜿蜒滑落並於起霧玻璃留下清晰水痕
