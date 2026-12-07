@@ -28,6 +28,13 @@
   - 流速驅動的 Web Audio 空靈濾波與五聲音階水晶泛音
   - 支援自動極光漫遊、一鍵綻放（`B`）、暫停定格（`Space`）與匯出 PNG 桌布（`P`）
 
+## 4. Lyra — 光弦水晶豎琴（Luminous Harp / Gravity Synth）
+- **入口**：`luminous-harp/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/luminous-harp/`](https://max-2004-123.github.io/zen-toys/luminous-harp/)）
+- **特色**：
+  - 自由拖曳拉出彈性發光琴弦（長度自動對應四種音階：五聲／夢幻／夜曲／和風平調子）
+  - 發光星塵球受重力落下與反彈，撞擊時弦身彈力震動並綻放光波與星火
+  - 支援手動撥弦、多星源發射器、四種預設樂曲結構與帶空靈迴音的 Web Audio 水晶豎琴合成器
+
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
 ```bash

@@ -97,7 +97,7 @@ html, body {
 /* Gallery Grid */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 24px;
 }
 
@@ -134,6 +134,11 @@ html, body {
 .card-aurora:hover {
   border-color: rgba(110, 245, 200, 0.52);
   box-shadow: 0 24px 60px rgba(95, 235, 195, 0.2);
+}
+
+.card-lyra:hover {
+  border-color: rgba(188, 152, 255, 0.55);
+  box-shadow: 0 24px 60px rgba(165, 120, 255, 0.22);
 }
 
 /* Preview Art Banners */
@@ -252,6 +257,41 @@ html, body {
 @keyframes ribbonFlow {
   0% { transform: translateX(-8%) rotate(-7deg) scaleY(0.88); }
   100% { transform: translateX(8%) rotate(6deg) scaleY(1.18); }
+}
+
+/* 4. Lyra Preview */
+.preview-lyra {
+  background: radial-gradient(circle at 50% 30%, #1c1340, #070514 82%);
+}
+
+.lyra-string {
+  position: absolute;
+  height: 2px;
+  border-radius: 999px;
+  transform-origin: center;
+}
+
+.lyra-string.s1 { width: 130px; left: 16%; top: 38%; background: #6ef2e6; box-shadow: 0 0 14px #6ef2e6; transform: rotate(18deg); }
+.lyra-string.s2 { width: 145px; right: 14%; top: 58%; background: #c096ff; box-shadow: 0 0 14px #c096ff; transform: rotate(-16deg); }
+.lyra-string.s3 { width: 110px; left: 26%; top: 76%; background: #ffd180; box-shadow: 0 0 14px #ffd180; transform: rotate(10deg); }
+
+.lyra-orb {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 16px #9bf6ff, 0 0 28px #b794ff;
+  left: 34%;
+  top: 22%;
+  animation: orbBounce 2.8s ease-in-out infinite;
+}
+
+@keyframes orbBounce {
+  0% { transform: translate(0, 0); opacity: 0.9; }
+  45% { transform: translate(22px, 34px); opacity: 1; }
+  75% { transform: translate(62px, 16px); opacity: 0.95; }
+  100% { transform: translate(86px, 56px); opacity: 0; }
 }
 
 @keyframes driftSlow {

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyra — 光弦水晶豎琴</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="harp-canvas"></canvas>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-orb"></span>
+      <div>
+        <h1>Lyra</h1>
+        <p class="subtitle" id="scale-subtitle">五聲音階 · 光弦物理合成器</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="scale-switcher" role="group" aria-label="音階模式">
+      <button class="scale-btn active" data-scale="pentatonic">五聲</button>
+      <button class="scale-btn" data-scale="dreamy">夢幻</button>
+      <button class="scale-btn" data-scale="nocturne">夜曲</button>
+      <button class="scale-btn" data-scale="hirajoshi">和風</button>
+    </div>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉水晶豎琴音效 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-pause" title="暫停 / 繼續 (Space)" aria-pressed="false">
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="6" y="4" width="4" height="16"></rect>
+        <rect x="14" y="4" width="4" height="16"></rect>
+      </svg>
+      <svg class="icon-play hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-settings" title="節奏與預設面板 (S)" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Settings & Presets Drawer -->
+  <aside class="settings-drawer ui-element" id="settings-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>樂器與物理設定</h2>
+      <button class="text-btn" id="btn-clear">清空琴弦</button>
+    </div>
+
+    <div class="preset-row">
+      <button class="preset-chip" data-preset="cascade">星瀑八音盒</button>
+      <button class="preset-chip" data-preset="hourglass">沙漏迴聲</button>
+      <button class="preset-chip" data-preset="twin">雙星二重奏</button>
+      <button class="preset-chip" data-preset="fan">光扇豎琴</button>
+    </div>
+
+    <div class="slider-group">
+      <label><span>星塵落下頻率</span><output id="val-tempo">1.1 秒</output></label>
+      <input type="range" id="param-tempo" min="0.35" max="2.4" step="0.05" value="1.1" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>重力強度</span><output id="val-gravity">0.24</output></label>
+      <input type="range" id="param-gravity" min="0.08" max="0.55" step="0.02" value="0.24" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>琴弦彈力</span><output id="val-bounce">82%</output></label>
+      <input type="range" id="param-bounce" min="50" max="105" step="1" value="82" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>空靈迴音 (Echo)</span><output id="val-echo">42%</output></label>
+      <input type="range" id="param-echo" min="0" max="75" step="1" value="42" />
+    </div>
+
+    <p class="shortcut-hint">
+      拖曳畫出琴弦（越短音越高），右鍵可刪除琴弦或星源 · <code>1-4</code> 切換工具 · <code>M</code> 音效 · <code>Space</code> 暫停 · <code>H</code> 純享
+    </p>
+  </aside>
+
+  <!-- Bottom Tool Dock -->
+  <nav class="tool-dock ui-element" aria-label="互動工具">
+    <button class="tool-btn active" data-tool="draw" title="拖曳拉出新光弦 (1)">
+      <span class="tool-icon">╱</span>
+      <span>拉琴弦</span>
+    </button>
+    <button class="tool-btn" data-tool="strum" title="滑動直接撥動琴弦 (2)">
+      <span class="tool-icon">✧</span>
+      <span>撥弦</span>
+    </button>
+    <button class="tool-btn" data-tool="emitter" title="點擊放置星塵發射器 (3)">
+      <span class="tool-icon">◎</span>
+      <span>加星源</span>
+    </button>
+    <button class="tool-btn" data-tool="erase" title="點擊或滑過移除琴弦與星源 (4)">
+      <span class="tool-icon">✕</span>
+      <span>移除</span>
+    </button>
+  </nav>
+
+  <!-- Audio Prompt -->
+  <button class="audio-prompt ui-element" id="audio-prompt">
+    🎧 點此開啟水晶豎琴聲音
+  </button>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="harp-audio.js"></script>
+  <script src="harp-engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
