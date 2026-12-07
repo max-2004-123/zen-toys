@@ -146,6 +146,11 @@ html, body {
   box-shadow: 0 24px 60px rgba(255, 150, 70, 0.22);
 }
 
+.card-zen:hover {
+  border-color: rgba(220, 200, 165, 0.58);
+  box-shadow: 0 24px 60px rgba(195, 175, 138, 0.2);
+}
+
 /* Preview Art Banners */
 .card-preview {
   position: relative;
@@ -339,6 +344,44 @@ html, body {
   background: #020205;
   box-shadow: 0 0 0 1.5px rgba(255, 232, 185, 0.9);
 }
+
+/* 6. Karesansui Preview */
+.preview-zen {
+  background: repeating-linear-gradient(
+    180deg,
+    #cfc7b8 0px,
+    #dcd5c7 6px,
+    #bfb6a5 12px
+  );
+}
+
+.zen-ripples {
+  position: absolute;
+  width: 148px;
+  height: 148px;
+  left: 36%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0px,
+    transparent 6px,
+    rgba(95, 86, 72, 0.25) 7px,
+    rgba(255, 252, 245, 0.45) 10px,
+    transparent 12px
+  );
+}
+
+.zen-stone {
+  position: absolute;
+  border-radius: 48% 52% 45% 55% / 55% 44% 56% 45%;
+  background: radial-gradient(circle at 32% 28%, #7b7e78, #3d403e 72%);
+  box-shadow: 7px 9px 14px rgba(45, 38, 28, 0.42);
+}
+
+.zen-stone.s1 { width: 48px; height: 38px; left: 36%; top: 54%; transform: translate(-50%, -50%); }
+.zen-stone.s2 { width: 32px; height: 26px; left: 66%; top: 44%; transform: translate(-50%, -50%); }
 
 @keyframes driftSlow {
   0% { transform: translateX(-16px); }

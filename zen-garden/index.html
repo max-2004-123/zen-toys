@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karesansui — 禪意枯山水庭園</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mood="kyoto">
+  <canvas id="garden-canvas"></canvas>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Karesansui</h1>
+        <p class="subtitle" id="mood-subtitle">白川白砂 · 京都枯山水庭園</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="mood-switcher" role="group" aria-label="庭園時段">
+      <button class="mood-btn active" data-mood="kyoto">白川白砂</button>
+      <button class="mood-btn" data-mood="autumn">楓紅夕照</button>
+      <button class="mood-btn" data-mood="moon">月下幽玄</button>
+    </div>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉砂石刮擦與鹿威し音效 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-ripples" title="在石頭周圍自動耙出同心水紋 (R)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"></circle>
+        <circle cx="12" cy="12" r="7"></circle>
+        <circle cx="12" cy="12" r="10.5" stroke-dasharray="3 3"></circle>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-flatten" title="撫平全部白砂 (C)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 12h18"></path>
+        <path d="M3 7h18"></path>
+        <path d="M3 17h18"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Floating Tool Dock -->
+  <nav class="tool-dock ui-element" aria-label="木耙與造景工具">
+    <button class="tool-btn" data-tool="rake3" title="寬齒木耙 3 齒 (1)">
+      <span class="tool-icon">☰</span>
+      <span>寬齒耙</span>
+    </button>
+    <button class="tool-btn active" data-tool="rake5" title="經典木耙 5 齒 (2)">
+      <span class="tool-icon">≡</span>
+      <span>經典耙</span>
+    </button>
+    <button class="tool-btn" data-tool="rake7" title="細齒木耙 7 齒 (3)">
+      <span class="tool-icon">▤</span>
+      <span>細齒耙</span>
+    </button>
+    <button class="tool-btn" data-tool="smooth" title="撫平局部砂紋 (4)">
+      <span class="tool-icon">◌</span>
+      <span>撫平</span>
+    </button>
+    <div class="dock-divider"></div>
+    <button class="tool-btn" data-tool="stone" title="點擊擺放青苔庭園石，右鍵移除 (5)">
+      <span class="tool-icon">◆</span>
+      <span>擺苔石</span>
+    </button>
+  </nav>
+
+  <!-- Subtle Hint -->
+  <div class="zen-hint ui-element" id="zen-hint">
+    拖曳木耙刮出砂紋 · 右鍵可移除苔石 · <code>R</code> 石畔水紋 · <code>M</code> 砂聲與鹿威し
+  </div>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="garden-audio.js"></script>
+  <script src="garden-engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

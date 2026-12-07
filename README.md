@@ -42,6 +42,13 @@
   - 三種星域切換：**卡岡圖亞黑洞（重力透鏡彎折星光）**、**獵戶星雲**、**雙星脈衝**
   - 隨曲速平滑升頻的深空引擎共鳴音場與極簡飛船儀表板
 
+## 6. Karesansui — 禪意枯山水庭園（Zen Sand Garden）
+- **入口**：`zen-garden/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/zen-garden/`](https://max-2004-123.github.io/zen-toys/zen-garden/)）
+- **特色**：
+  - 即時高度場（Heightmap）＋方向光法線著色，呈現逼真立體砂紋與光影
+  - 支援 3／5／7 齒木耙、局部撫平、擺放青苔庭園石、一鍵石畔同心水紋（`R`）
+  - 三種時段氛圍（白川白砂／楓紅夕照／月下幽玄）與即時砂石刮擦聲、定時竹筒「鹿威し」敲擊聲
+
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
 ```bash
