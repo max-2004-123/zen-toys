@@ -1,6 +1,6 @@
-# 互動沉浸式小品集（Aetherium & Pluvio）
+# 互動沉浸式小品集（Zen Toys）
 
-免建置、打開瀏覽器就能直接玩的兩個互動視覺與聲音體驗：
+免建置、打開瀏覽器就能直接玩的三個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
 - **入口**：`index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)）
@@ -18,8 +18,16 @@
   - 滑鼠拖曳可像手指一樣**擦開起霧的玻璃**或寫字畫圖，支援一鍵扇形**雨刷（`W`）**與重新**起霧（`F`）**
   - Web Audio 即時環境音混音台：雨聲滴答、遠處雷鳴、暖爐劈啪聲與深夜 Lo-fi 電鋼琴和弦
 
+## 3. Aurora — 流體極光畫布（WebGL Fluid Simulation）
+- **入口**：`fluid-aurora/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/fluid-aurora/`](https://max-2004-123.github.io/zen-toys/fluid-aurora/)）
+- **特色**：
+  - WebGL2／WebGL1 即時 Navier-Stokes 流體物理模擬（渦流捲曲、壓力投影與液態光澤立體感）
+  - 三種色彩風格：**極光絲綢**、**賽博霓虹**、**水墨金箔**
+  - 流速驅動的 Web Audio 空靈濾波與五聲音階水晶泛音
+  - 支援自動極光漫遊、一鍵綻放（`B`）、暫停定格（`Space`）與匯出 PNG 桌布（`P`）
+
 ## 本機執行
-直接雙擊 `index.html` 或 `rainy-window/index.html`，或在專案目錄啟動靜態伺服器：
+直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
 ```bash
 python -m http.server 8765
 ```

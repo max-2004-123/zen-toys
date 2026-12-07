@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora — 流體極光畫布</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-palette="aurora">
+  <canvas id="fluid-canvas"></canvas>
+
+  <!-- Top Left Brand -->
+  <header class="hud-header ui-element">
+    <div class="brand">
+      <span class="brand-orb"></span>
+      <div>
+        <h1>Aurora</h1>
+        <p class="subtitle" id="palette-subtitle">極光絲綢 · WebGL 流體模擬</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="palette-switcher" role="group" aria-label="色彩風格">
+      <button class="palette-btn active" data-palette="aurora">極光絲綢</button>
+      <button class="palette-btn" data-palette="cyber">賽博霓虹</button>
+      <button class="palette-btn" data-palette="ink">水墨金箔</button>
+    </div>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉流體共鳴音效 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-pause" title="暫停 / 繼續流動 (Space)" aria-pressed="false">
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="6" y="4" width="4" height="16"></rect>
+        <rect x="14" y="4" width="4" height="16"></rect>
+      </svg>
+      <svg class="icon-play hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-settings" title="流體參數面板 (S)" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="4" y1="21" x2="4" y2="14"></line>
+        <line x1="4" y1="10" x2="4" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12" y2="3"></line>
+        <line x1="20" y1="21" x2="20" y2="16"></line>
+        <line x1="20" y1="12" x2="20" y2="3"></line>
+        <line x1="1" y1="14" x2="7" y2="14"></line>
+        <line x1="9" y1="8" x2="15" y2="8"></line>
+        <line x1="17" y1="16" x2="23" y2="16"></line>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Settings Drawer -->
+  <aside class="settings-drawer ui-element" id="settings-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>流體物理參數</h2>
+      <button class="text-btn" id="btn-reset">重置</button>
+    </div>
+
+    <div class="slider-group">
+      <label><span>渦流捲曲 (Curl)</span><output id="val-curl">32</output></label>
+      <input type="range" id="param-curl" min="0" max="60" step="1" value="32" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>色彩留存 (Dissipation)</span><output id="val-dye">98.5%</output></label>
+      <input type="range" id="param-dye" min="94" max="99.8" step="0.1" value="98.5" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>動能延續 (Velocity)</span><output id="val-vel">98.8%</output></label>
+      <input type="range" id="param-vel" min="94" max="99.8" step="0.1" value="98.8" />
+    </div>
+
+    <div class="slider-group">
+      <label><span>筆刷半徑</span><output id="val-radius">0.24</output></label>
+      <input type="range" id="param-radius" min="0.08" max="0.6" step="0.02" value="0.24" />
+    </div>
+
+    <div class="toggle-row">
+      <span>液態立體光澤 (Shading)</span>
+      <input type="checkbox" id="param-shading" checked />
+    </div>
+
+    <div class="toggle-row">
+      <span>自動極光漫遊</span>
+      <input type="checkbox" id="param-auto" checked />
+    </div>
+
+    <p class="shortcut-hint">
+      在畫布上拖曳攪動流體 · <code>B</code> 綻放 · <code>C</code> 清空 · <code>P</code> 存成桌布 · <code>Space</code> 暫停 · <code>H</code> 純享
+    </p>
+  </aside>
+
+  <!-- Bottom Floating Dock -->
+  <nav class="action-dock ui-element" aria-label="快捷動作">
+    <button class="dock-btn" id="btn-burst" title="放射極光渦流綻放 (B)">
+      <span class="dock-icon">✦</span>
+      <span>綻放</span>
+    </button>
+    <button class="dock-btn" id="btn-clear" title="清空畫布 (C)">
+      <span class="dock-icon">◌</span>
+      <span>清空</span>
+    </button>
+    <div class="dock-divider"></div>
+    <button class="dock-btn" id="btn-snapshot" title="將目前畫面儲存為 PNG 桌布 (P)">
+      <span class="dock-icon">⬇</span>
+      <span>存成桌布</span>
+    </button>
+  </nav>
+
+  <!-- Subtle First-Visit Hint -->
+  <div class="drag-hint ui-element" id="drag-hint">
+    滑動手指或滑鼠攪動極光
+  </div>
+
+  <!-- Zen Mode Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="fluid-audio.js"></script>
+  <script src="fluid-sim.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
