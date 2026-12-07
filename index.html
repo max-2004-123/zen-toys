@@ -3,197 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aetherium — 互動生態箱</title>
-  <link rel="stylesheet" href="style.css" />
+  <title>Zen Toys — 沉浸式感官作品集</title>
+  <link rel="stylesheet" href="portal.css" />
 </head>
-<body data-theme="abyss">
-  <canvas id="ecosystem-canvas"></canvas>
+<body>
+  <canvas id="portal-bg"></canvas>
 
-  <!-- Top Left Title & Live Stats -->
-  <header class="hud-header ui-element">
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <div>
-        <h1>Aetherium</h1>
-        <p class="subtitle" id="theme-subtitle">深海秘境 · 生物發光生態箱</p>
+  <main class="portal-shell">
+    <header class="hero">
+      <div class="eyebrow">
+        <span class="pulse-dot"></span>
+        <span>INTERACTIVE AMBIENT COLLECTION</span>
       </div>
-    </div>
-    <div class="stats-pill">
-      <span id="stat-boids">220 隻生物</span>
-      <span class="sep">·</span>
-      <span id="stat-fps">60 FPS</span>
-    </div>
-  </header>
+      <h1>Zen Toys</h1>
+      <p class="hero-desc">
+        三座打開瀏覽器就能獨享的數位感官空間。<br />
+        戴上耳機、選一扇窗，暫時離開喧囂。
+      </p>
+    </header>
 
-  <!-- Top Right Quick Controls -->
-  <div class="hud-top-right ui-element">
-    <div class="theme-switcher" role="group" aria-label="生態主題">
-      <button class="theme-btn active" data-theme="abyss" title="深海秘境">深海</button>
-      <button class="theme-btn" data-theme="koi" title="錦鯉禪池">錦鯉池</button>
-      <button class="theme-btn" data-theme="cosmos" title="星際螢光">星空</button>
-    </div>
+    <section class="gallery-grid" aria-label="沉浸式作品清單">
+      <!-- Card 1: Aetherium -->
+      <a class="toy-card card-aether" href="./aetherium/" data-key="1">
+        <div class="card-preview preview-aether">
+          <div class="aether-ray"></div>
+          <div class="aether-swarm">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="key-badge">1</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title-row">
+            <h2>Aetherium</h2>
+            <span class="card-cn">互動生態箱</span>
+          </div>
+          <p class="card-desc">
+            數百隻具游動軀幹的發光生物自主成群漫游。支援餵食、漩渦、障礙物繪製，以及深海、錦鯉池、星空三種生態切換。
+          </p>
+          <div class="card-footer">
+            <div class="tags">
+              <span>Boids 物理</span>
+              <span>3 種生態</span>
+              <span>療癒音效</span>
+            </div>
+            <span class="enter-cta">進入體驗 →</span>
+          </div>
+        </div>
+      </a>
 
-    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉療癒音效 (M)" aria-pressed="false">
-      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-        <line x1="23" y1="9" x2="17" y2="15"></line>
-        <line x1="17" y1="9" x2="23" y2="15"></line>
-      </svg>
-      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-      </svg>
-    </button>
+      <!-- Card 2: Pluvio -->
+      <a class="toy-card card-pluvio" href="./rainy-window/" data-key="2">
+        <div class="card-preview preview-pluvio">
+          <div class="bokeh b1"></div>
+          <div class="bokeh b2"></div>
+          <div class="bokeh b3"></div>
+          <div class="rain-streaks"></div>
+          <span class="key-badge">2</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title-row">
+            <h2>Pluvio</h2>
+            <span class="card-cn">雨夜窗畔</span>
+          </div>
+          <p class="card-desc">
+            真實感水珠累積滑落與可擦拭起霧玻璃，附帶弧形雨刷與 Web Audio 環境音混音台（雨聲、遠雷、暖爐、Lo-fi 電鋼琴）。
+          </p>
+          <div class="card-footer">
+            <div class="tags">
+              <span>擦霧塗鴉</span>
+              <span>雨刷物理</span>
+              <span>Lo-fi 混音</span>
+            </div>
+            <span class="enter-cta">進入體驗 →</span>
+          </div>
+        </div>
+      </a>
 
-    <button class="icon-btn" id="btn-pause" title="暫停 / 繼續 (Space)" aria-pressed="false">
-      <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="6" y="4" width="4" height="16"></rect>
-        <rect x="14" y="4" width="4" height="16"></rect>
-      </svg>
-      <svg class="icon-play hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-      </svg>
-    </button>
+      <!-- Card 3: Aurora -->
+      <a class="toy-card card-aurora" href="./fluid-aurora/" data-key="3">
+        <div class="card-preview preview-aurora">
+          <div class="aurora-ribbon r1"></div>
+          <div class="aurora-ribbon r2"></div>
+          <div class="aurora-ribbon r3"></div>
+          <span class="key-badge">3</span>
+        </div>
+        <div class="card-body">
+          <div class="card-title-row">
+            <h2>Aurora</h2>
+            <span class="card-cn">流體極光畫布</span>
+          </div>
+          <p class="card-desc">
+            以 WebGL Shader 即時運算 Navier-Stokes 流體力學。輕劃即可攪動絲綢般的極光渦流，隨流速共鳴發聲，還能存成桌布。
+          </p>
+          <div class="card-footer">
+            <div class="tags">
+              <span>WebGL 流體</span>
+              <span>音畫共鳴</span>
+              <span>匯出桌布</span>
+            </div>
+            <span class="enter-cta">進入體驗 →</span>
+          </div>
+        </div>
+      </a>
+    </section>
 
-    <button class="icon-btn" id="btn-settings" title="參數設定面板 (S)" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="4" y1="21" x2="4" y2="14"></line>
-        <line x1="4" y1="10" x2="4" y2="3"></line>
-        <line x1="12" y1="21" x2="12" y2="12"></line>
-        <line x1="12" y1="8" x2="12" y2="3"></line>
-        <line x1="20" y1="21" x2="20" y2="16"></line>
-        <line x1="20" y1="12" x2="20" y2="3"></line>
-        <line x1="1" y1="14" x2="7" y2="14"></line>
-        <line x1="9" y1="8" x2="15" y2="8"></line>
-        <line x1="17" y1="16" x2="23" y2="16"></line>
-      </svg>
-    </button>
+    <footer class="portal-footer">
+      <span>按鍵盤 <code>1</code> / <code>2</code> / <code>3</code> 快速進入 · 每個作品內皆可按 <code>H</code> 開啟全螢幕純享模式</span>
+      <a href="https://github.com/max-2004-123/zen-toys" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </footer>
+  </main>
 
-    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-        <circle cx="12" cy="12" r="3"></circle>
-      </svg>
-    </button>
-  </div>
-
-  <!-- Collapsible Settings Drawer -->
-  <aside class="settings-drawer ui-element" id="settings-drawer" aria-hidden="true">
-    <div class="drawer-header">
-      <h2>生態參數</h2>
-      <button class="text-btn" id="btn-reset-params">重置預設</button>
-    </div>
-
-    <div class="preset-row">
-      <button class="preset-chip" data-preset="balanced">自然群游</button>
-      <button class="preset-chip" data-preset="tight">緊密魚球</button>
-      <button class="preset-chip" data-preset="chaotic">自由散漫</button>
-      <button class="preset-chip" data-preset="turbo">極速風暴</button>
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>生物數量</span>
-        <output id="val-count">220</output>
-      </label>
-      <input type="range" id="param-count" min="40" max="450" step="10" value="220" />
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>分離力 (Separation)</span>
-        <output id="val-separation">1.5</output>
-      </label>
-      <input type="range" id="param-separation" min="0" max="3.5" step="0.1" value="1.5" />
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>對齊力 (Alignment)</span>
-        <output id="val-alignment">1.1</output>
-      </label>
-      <input type="range" id="param-alignment" min="0" max="3.0" step="0.1" value="1.1" />
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>凝聚力 (Cohesion)</span>
-        <output id="val-cohesion">1.0</output>
-      </label>
-      <input type="range" id="param-cohesion" min="0" max="3.0" step="0.1" value="1.0" />
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>感知半徑</span>
-        <output id="val-perception">68</output>
-      </label>
-      <input type="range" id="param-perception" min="24" max="140" step="2" value="68" />
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>游動速度</span>
-        <output id="val-speed">3.4</output>
-      </label>
-      <input type="range" id="param-speed" min="1.2" max="6.5" step="0.1" value="3.4" />
-    </div>
-
-    <div class="slider-group">
-      <label>
-        <span>掠食者數量</span>
-        <output id="val-predators">1</output>
-      </label>
-      <input type="range" id="param-predators" min="0" max="4" step="1" value="1" />
-    </div>
-
-    <div class="toggle-row">
-      <span>顯示殘影尾跡</span>
-      <input type="checkbox" id="param-trails" checked />
-    </div>
-
-    <div class="drawer-actions">
-      <button class="action-btn" id="btn-clear-obstacles">清除障礙物</button>
-      <button class="action-btn" id="btn-clear-food">清除飼料</button>
-    </div>
-
-    <p class="shortcut-hint">
-      快捷鍵：<code>1-5</code> 切換工具 · <code>Space</code> 暫停 · <code>H</code> 純享模式 · <code>M</code> 音效
-    </p>
-  </aside>
-
-  <!-- Bottom Floating Interaction Dock -->
-  <nav class="tool-dock ui-element" aria-label="互動工具">
-    <button class="tool-btn active" data-tool="feed" title="點擊或拖曳撒下飼料 (1)">
-      <span class="tool-icon">✦</span>
-      <span class="tool-label">餵食</span>
-    </button>
-    <button class="tool-btn" data-tool="attract" title="按住滑鼠以光點吸引魚群 (2)">
-      <span class="tool-icon">◎</span>
-      <span class="tool-label">引導</span>
-    </button>
-    <button class="tool-btn" data-tool="vortex" title="按住製造水流漩渦 (3)">
-      <span class="tool-icon">◌</span>
-      <span class="tool-label">漩渦</span>
-    </button>
-    <button class="tool-btn" data-tool="scatter" title="點擊產生驚擾波紋 (4)">
-      <span class="tool-icon">✺</span>
-      <span class="tool-label">驚擾</span>
-    </button>
-    <button class="tool-btn" data-tool="obstacle" title="拖曳繪製礁石障礙物，右鍵清除 (5)">
-      <span class="tool-icon">◆</span>
-      <span class="tool-label">障礙物</span>
-    </button>
-  </nav>
-
-  <!-- Zen Mode Restore Pill -->
-  <button class="zen-restore hidden" id="btn-zen-restore">
-    按 H 或點此顯示介面
-  </button>
-
-  <script src="audio.js"></script>
-  <script src="ecosystem.js"></script>
-  <script src="main.js"></script>
+  <script src="portal.js"></script>
 </body>
 </html>

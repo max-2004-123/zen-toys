@@ -1,9 +1,11 @@
-# 互動沉浸式小品集（Zen Toys）
+# Zen Toys — 沉浸式感官作品集
+
+- **作品集入口**：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)
 
 免建置、打開瀏覽器就能直接玩的三個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
-- **入口**：`index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)）
+- **入口**：`aetherium/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/aetherium/`](https://max-2004-123.github.io/zen-toys/aetherium/)）
 - **特色**：
   - 三種生態主題一鍵切換：**深海秘境**、**錦鯉禪池**、**星際螢光**
   - Spatial Grid 最佳化的 Boids 群游物理與多節點游動軀幹／尾鰭
