@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nautilus — 深海潛艇聲納探索</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-phosphor="cyan">
+  <canvas id="sonar-canvas"></canvas>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Nautilus</h1>
+        <p class="subtitle" id="sonar-subtitle">深海青光 · 深度 3,840M</p>
+      </div>
+    </div>
+    <div class="telemetry-pill" id="contact-readout">
+      待命中 · 點擊畫面發射聲納
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="phosphor-switcher" role="group" aria-label="聲納螢光色">
+      <button class="phosphor-btn active" data-phosphor="cyan">深海青光</button>
+      <button class="phosphor-btn" data-phosphor="green">潛艇綠螢</button>
+      <button class="phosphor-btn" data-phosphor="amber">深淵琥珀</button>
+    </div>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉聲納與深海音場 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn active" id="btn-auto" title="開關自動聲納巡航掃描 (A)" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 12L18 6"></path>
+        <circle cx="12" cy="12" r="2"></circle>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Ping Dock -->
+  <div class="ping-dock ui-element">
+    <button class="ping-btn" id="btn-ping" title="從潛艇中心發射聲納脈衝 (Space)">
+      <span class="ping-ring"></span>
+      <span>發射聲納脈衝 (PING)</span>
+    </button>
+  </div>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="sonar-audio.js"></script>
+  <script src="sonar-engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

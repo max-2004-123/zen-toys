@@ -49,6 +49,13 @@
   - 支援 3／5／7 齒木耙、局部撫平、擺放青苔庭園石、一鍵石畔同心水紋（`R`）
   - 三種時段氛圍（白川白砂／楓紅夕照／月下幽玄）與即時砂石刮擦聲、定時竹筒「鹿威し」敲擊聲
 
+## 7. Nautilus — 深海潛艇聲納探索（Abyssal Sonar）
+- **入口**：`abyssal-sonar/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/abyssal-sonar/`](https://max-2004-123.github.io/zen-toys/abyssal-sonar/)）
+- **特色**：
+  - 主動聲納脈衝（點擊或 `Space`）即時照亮漆黑海溝等高線、沉船殘骸、水母群與深海巨鯨剪影
+  - 三種聲納螢光色調（深海青光／潛艇綠螢／深淵琥珀）與可開關自動巡航掃描（`A`）
+  - Web Audio 潛艇金屬聲納 Ping、水下迴音、深海低頻水壓底噪與遠方巨鯨回應歌聲
+
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
 ```bash
