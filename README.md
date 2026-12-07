@@ -2,7 +2,7 @@
 
 - **作品集入口**：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)
 
-免建置、打開瀏覽器就能直接玩的八個互動視覺與聲音體驗：
+免建置、打開瀏覽器就能直接玩的九個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
 - **入口**：`aetherium/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/aetherium/`](https://max-2004-123.github.io/zen-toys/aetherium/)）
@@ -61,6 +61,12 @@
 - **特色**：
   - 10 種元素（沙子、水流、火焰、熔岩、木頭、石頭、植物、火藥、酸液、煙火粉）即時化學與物理反應
   - 支援正常重力／無重力漂浮／反重力切換，以及三張預設鍊金場景（火山水池、鍊金沙漏、秘密花園）
+
+## 9. Kaleido — 鏡面光影萬花筒（Symmetry Mandala）
+- **入口**：`kaleido-mandala/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/kaleido-mandala/`](https://max-2004-123.github.io/zen-toys/kaleido-mandala/)）
+- **特色**：
+  - 6／8／12／16 軸即時鏡面萬花筒對稱繪圖，搭配離屏清晰緩慢旋轉
+  - 支援虹彩光絲、星塵微粒、霓虹光環三種光筆、仙女棒漸隱模式（`F`）、自動綻放（`B`）與匯出 PNG 桌布（`P`）
 
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：

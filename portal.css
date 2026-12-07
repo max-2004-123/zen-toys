@@ -161,6 +161,11 @@ html, body {
   box-shadow: 0 24px 60px rgba(255, 110, 48, 0.24);
 }
 
+.card-kaleido:hover {
+  border-color: rgba(255, 138, 226, 0.58);
+  box-shadow: 0 24px 60px rgba(235, 110, 215, 0.24);
+}
+
 /* Preview Art Banners */
 .card-preview {
   position: relative;
@@ -481,6 +486,32 @@ html, body {
 @keyframes sparkRise {
   0% { transform: translateY(0) scale(1); opacity: 1; }
   100% { transform: translateY(-54px) scale(0.4); opacity: 0; }
+}
+
+/* 9. Kaleido Preview */
+.preview-kaleido {
+  background: radial-gradient(circle at 50% 50%, #190e34, #05040d 82%);
+}
+
+.kaleido-petal {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  left: 50%;
+  top: 50%;
+  margin: -56px 0 0 -56px;
+  border-radius: 36% 64% 36% 64% / 64% 36% 64% 36%;
+  mix-blend-mode: screen;
+  animation: kaleidoSpin 16s linear infinite;
+}
+
+.kaleido-petal.p1 { border: 2px solid #ff8ae2; box-shadow: 0 0 18px #ff8ae2; }
+.kaleido-petal.p2 { border: 2px solid #6ef2ff; box-shadow: 0 0 18px #6ef2ff; transform: rotate(45deg); animation-direction: reverse; }
+.kaleido-petal.p3 { width: 70px; height: 70px; margin: -35px 0 0 -35px; border: 2px solid #ffe082; box-shadow: 0 0 16px #ffe082; }
+
+@keyframes kaleidoSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 @keyframes driftSlow {

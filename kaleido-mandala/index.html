@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaleido — 鏡面光影萬花筒</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="kaleido-canvas"></canvas>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-orb"></span>
+      <div>
+        <h1>Kaleido</h1>
+        <p class="subtitle" id="sym-subtitle">12 軸鏡面 · 鏡面光影萬花筒</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="sym-switcher" role="group" aria-label="對稱軸數">
+      <button class="sym-btn" data-sym="6">6 軸</button>
+      <button class="sym-btn" data-sym="8">8 軸</button>
+      <button class="sym-btn active" data-sym="12">12 軸</button>
+      <button class="sym-btn" data-sym="16">16 軸</button>
+    </div>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉光影風鈴音效 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn active" id="btn-spin" title="開關萬花筒緩慢旋轉 (R)" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+        <path d="M21 3v5h-5"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-fade" title="切換：永久留存 / 仙女棒漸隱模式 (F)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9" stroke-dasharray="3 3"></circle>
+        <circle cx="12" cy="12" r="4"></circle>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Floating Brush & Action Dock -->
+  <nav class="tool-dock ui-element" aria-label="光筆與動作">
+    <button class="tool-btn active" data-brush="prism" title="虹彩光絲筆刷 (1)">
+      <span class="tool-icon">✦</span>
+      <span>虹彩光絲</span>
+    </button>
+    <button class="tool-btn" data-brush="stardust" title="星塵微粒筆刷 (2)">
+      <span class="tool-icon">✧</span>
+      <span>星塵微粒</span>
+    </button>
+    <button class="tool-btn" data-brush="neon" title="霓虹光環筆刷 (3)">
+      <span class="tool-icon">◎</span>
+      <span>霓虹光環</span>
+    </button>
+    <div class="dock-divider"></div>
+    <button class="tool-btn" id="btn-blossom" title="自動綻放一朵萬花筒幾何花紋 (B)">
+      <span class="tool-icon">❀</span>
+      <span>自動綻放</span>
+    </button>
+    <button class="tool-btn" id="btn-clear" title="清空畫布 (C)">
+      <span class="tool-icon">◌</span>
+      <span>清空</span>
+    </button>
+    <button class="tool-btn" id="btn-save" title="將萬花筒存成 PNG 桌布 (P)">
+      <span class="tool-icon">⬇</span>
+      <span>存桌布</span>
+    </button>
+  </nav>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="kaleido-engine.js"></script>
+</body>
+</html>
