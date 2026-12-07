@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alchemix — 像素鍊金物理沙盒</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="sand-canvas"></canvas>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Alchemix</h1>
+        <p class="subtitle" id="gravity-subtitle">正常重力 · 像素鍊金物理沙盒</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="gravity-switcher" role="group" aria-label="重力模式">
+      <button class="grav-btn active" data-grav="normal" title="正常重力">↓ 正常</button>
+      <button class="grav-btn" data-grav="zero" title="無重力漂浮">✦ 無重力</button>
+      <button class="grav-btn" data-grav="reverse" title="反重力">↑ 反重力</button>
+    </div>
+
+    <div class="brush-pill" title="調整筆刷大小 (滾輪也可調整)">
+      <span>筆刷</span>
+      <input type="range" id="param-brush" min="1" max="14" step="1" value="5" />
+      <output id="val-brush">5</output>
+    </div>
+
+    <button class="icon-btn" id="btn-pause" title="暫停 / 繼續模擬 (Space)" aria-pressed="false">
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="6" y="4" width="4" height="16"></rect>
+        <rect x="14" y="4" width="4" height="16"></rect>
+      </svg>
+      <svg class="icon-play hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-presets" title="預設場景與清空 (S)" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Presets Drawer -->
+  <aside class="preset-drawer ui-element" id="preset-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>鍊金場景預設</h2>
+      <button class="text-btn" id="btn-clear">清空畫布</button>
+    </div>
+    <div class="preset-list">
+      <button class="preset-btn" data-preset="volcano">🌋 火山水池</button>
+      <button class="preset-btn" data-preset="hourglass">⏳ 鍊金沙漏</button>
+      <button class="preset-btn" data-preset="garden">🌿 秘密花園</button>
+    </div>
+    <p class="shortcut-hint">
+      左鍵繪製元素 · 右鍵橡皮擦 · <strong>滾輪</strong>調筆刷大小 · <code>Space</code> 暫停 · <code>C</code> 清空 · <code>H</code> 純享
+    </p>
+  </aside>
+
+  <!-- Bottom Element Palette Dock -->
+  <nav class="element-dock ui-element" aria-label="鍊金元素">
+    <button class="el-btn active" data-el="sand"><span class="swatch" style="background:#e6c26e"></span>沙子</button>
+    <button class="el-btn" data-el="water"><span class="swatch" style="background:#3aa6ff"></span>水流</button>
+    <button class="el-btn" data-el="fire"><span class="swatch" style="background:#ff6b2b"></span>火焰</button>
+    <button class="el-btn" data-el="lava"><span class="swatch" style="background:#ff3b1f"></span>熔岩</button>
+    <button class="el-btn" data-el="wood"><span class="swatch" style="background:#8a5a36"></span>木頭</button>
+    <button class="el-btn" data-el="stone"><span class="swatch" style="background:#7a828e"></span>石頭</button>
+    <button class="el-btn" data-el="plant"><span class="swatch" style="background:#38c96b"></span>植物</button>
+    <button class="el-btn" data-el="gunpowder"><span class="swatch" style="background:#4b4e57"></span>火藥</button>
+    <button class="el-btn" data-el="acid"><span class="swatch" style="background:#9eff2e"></span>酸液</button>
+    <button class="el-btn" data-el="firework"><span class="swatch" style="background:#f56dff"></span>煙火</button>
+    <button class="el-btn" data-el="erase"><span class="swatch erase-swatch"></span>橡皮擦</button>
+  </nav>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script src="sand-engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

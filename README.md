@@ -2,7 +2,7 @@
 
 - **作品集入口**：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)
 
-免建置、打開瀏覽器就能直接玩的三個互動視覺與聲音體驗：
+免建置、打開瀏覽器就能直接玩的八個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
 - **入口**：`aetherium/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/aetherium/`](https://max-2004-123.github.io/zen-toys/aetherium/)）
@@ -55,6 +55,12 @@
   - 主動聲納脈衝（點擊或 `Space`）即時照亮漆黑海溝等高線、沉船殘骸、水母群與深海巨鯨剪影
   - 三種聲納螢光色調（深海青光／潛艇綠螢／深淵琥珀）與可開關自動巡航掃描（`A`）
   - Web Audio 潛艇金屬聲納 Ping、水下迴音、深海低頻水壓底噪與遠方巨鯨回應歌聲
+
+## 8. Alchemix — 像素鍊金物理沙盒（Falling Sand Alchemy）
+- **入口**：`falling-sand/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/falling-sand/`](https://max-2004-123.github.io/zen-toys/falling-sand/)）
+- **特色**：
+  - 10 種元素（沙子、水流、火焰、熔岩、木頭、石頭、植物、火藥、酸液、煙火粉）即時化學與物理反應
+  - 支援正常重力／無重力漂浮／反重力切換，以及三張預設鍊金場景（火山水池、鍊金沙漏、秘密花園）
 
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
