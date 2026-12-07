@@ -35,6 +35,13 @@
   - 發光星塵球受重力落下與反彈，撞擊時弦身彈力震動並綻放光波與星火
   - 支援手動撥弦、多星源發射器、四種預設樂曲結構與帶空靈迴音的 Web Audio 水晶豎琴合成器
 
+## 5. Hyperion — 無盡星海曲速航行（Deep Space Warp）
+- **入口**：`space-warp/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/space-warp/`](https://max-2004-123.github.io/zen-toys/space-warp/)）
+- **特色**：
+  - 3D 星海航行，移動滑鼠控制航向、滾輪或長按左鍵／空白鍵拉出超光速藍移星軌
+  - 三種星域切換：**卡岡圖亞黑洞（重力透鏡彎折星光）**、**獵戶星雲**、**雙星脈衝**
+  - 隨曲速平滑升頻的深空引擎共鳴音場與極簡飛船儀表板
+
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
 ```bash

@@ -141,6 +141,11 @@ html, body {
   box-shadow: 0 24px 60px rgba(165, 120, 255, 0.22);
 }
 
+.card-hyperion:hover {
+  border-color: rgba(255, 186, 107, 0.55);
+  box-shadow: 0 24px 60px rgba(255, 150, 70, 0.22);
+}
+
 /* Preview Art Banners */
 .card-preview {
   position: relative;
@@ -292,6 +297,47 @@ html, body {
   45% { transform: translate(22px, 34px); opacity: 1; }
   75% { transform: translate(62px, 16px); opacity: 0.95; }
   100% { transform: translate(86px, 56px); opacity: 0; }
+}
+
+/* 5. Hyperion Preview */
+.preview-hyperion {
+  background: radial-gradient(circle at 50% 50%, #181020, #020308 82%);
+}
+
+.bh-halo {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 210, 140, 0.8) 28%, rgba(255, 130, 50, 0.35) 52%, transparent 74%);
+  filter: blur(4px);
+}
+
+.bh-disk {
+  position: absolute;
+  width: 185px;
+  height: 30px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border-radius: 50%;
+  border: 5px solid rgba(255, 200, 118, 0.85);
+  box-shadow: 0 0 18px rgba(255, 155, 70, 0.7);
+}
+
+.bh-core {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #020205;
+  box-shadow: 0 0 0 1.5px rgba(255, 232, 185, 0.9);
 }
 
 @keyframes driftSlow {
