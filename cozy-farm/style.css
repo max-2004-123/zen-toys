@@ -48,13 +48,13 @@ body.zen-mode .ui-element {
 /* Live Wallpaper Centered Clock */
 .wallpaper-clock {
   position: fixed;
-  top: 13%;
+  top: 11%;
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
   pointer-events: none;
   z-index: 6;
-  text-shadow: 0 4px 24px rgba(10, 18, 28, 0.42);
+  text-shadow: 0 6px 28px rgba(8, 16, 28, 0.38), 0 1px 4px rgba(8, 16, 28, 0.35);
   transition: opacity 0.35s ease;
 }
 
@@ -63,19 +63,20 @@ body.zen-mode .ui-element {
 }
 
 .wp-time {
-  font-size: clamp(46px, 7vw, 82px);
+  font-size: clamp(50px, 7.2vw, 86px);
   font-weight: 200;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   line-height: 1;
-  color: rgba(255, 253, 245, 0.92);
+  color: rgba(255, 253, 246, 0.94);
   font-variant-numeric: tabular-nums;
 }
 
 .wp-date {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 13px;
-  letter-spacing: 0.16em;
-  color: rgba(255, 250, 238, 0.8);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: rgba(255, 250, 238, 0.86);
 }
 
 /* Header */
