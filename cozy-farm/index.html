@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meadow — 微風小農場動態桌布</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="farm-canvas"></canvas>
+
+  <!-- Optional Live Wallpaper Clock Overlay -->
+  <div class="wallpaper-clock" id="wallpaper-clock">
+    <div class="wp-time" id="wp-time">12:00</div>
+    <div class="wp-date" id="wp-date">晴日微風 · 小農場</div>
+  </div>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Meadow</h1>
+        <p class="subtitle" id="farm-subtitle">自動日夜 · 療癒微風小農場</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="pill-switcher" role="group" aria-label="時段切換">
+      <button class="pill-btn active" data-time="auto">自動</button>
+      <button class="pill-btn" data-time="dawn">清晨</button>
+      <button class="pill-btn" data-time="day">晴日</button>
+      <button class="pill-btn" data-time="dusk">黃昏</button>
+      <button class="pill-btn" data-time="night">靜夜</button>
+    </div>
+
+    <div class="pill-switcher" role="group" aria-label="天氣切換">
+      <button class="pill-btn active" data-weather="clear" title="晴朗微風">☀</button>
+      <button class="pill-btn" data-weather="rain" title="細雨滋潤">🌧</button>
+      <button class="pill-btn" data-weather="petals" title="微風飄花">🌸</button>
+    </div>
+
+    <button class="icon-btn active" id="btn-clock" title="顯示 / 隱藏桌布大時鐘 (T)" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polyline points="12 7 12 12 15.5 14"></polyline>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-audio" title="開啟 / 關閉鄉村微風與蟲鳥音效 (M)" aria-pressed="false">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <svg class="icon-sound-on hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享桌布模式：隱藏所有按鈕 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Subtle Bottom Hint -->
+  <div class="farm-hint ui-element" id="farm-hint">
+    點綿羊或小雞互動 · 滑過田野吹起微風麥浪 · 點草地種花／收成 · 按 <code>H</code> 變純享動態桌布
+  </div>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示控制列
+  </button>
+
+  <script src="farm-audio.js"></script>
+  <script src="farm-engine.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

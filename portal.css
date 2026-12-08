@@ -166,6 +166,11 @@ html, body {
   box-shadow: 0 24px 60px rgba(235, 110, 215, 0.24);
 }
 
+.card-meadow:hover {
+  border-color: rgba(255, 217, 130, 0.62);
+  box-shadow: 0 24px 60px rgba(120, 195, 110, 0.24);
+}
+
 /* Preview Art Banners */
 .card-preview {
   position: relative;
@@ -512,6 +517,61 @@ html, body {
 @keyframes kaleidoSpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
+}
+
+/* 10. Meadow Preview */
+.preview-meadow {
+  background: linear-gradient(180deg, #4b9ce2 0%, #c8ebfa 66%, #88c96a 100%);
+}
+
+.meadow-sun {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  top: 22px;
+  right: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d6 30%, rgba(255, 216, 130, 0.35) 65%, transparent 100%);
+}
+
+.meadow-hill-back {
+  position: absolute;
+  width: 140%;
+  height: 92px;
+  left: -20%;
+  bottom: 10px;
+  border-radius: 50% 50% 0 0;
+  background: #539e68;
+}
+
+.meadow-hill-front {
+  position: absolute;
+  width: 130%;
+  height: 74px;
+  left: -15%;
+  bottom: -14px;
+  border-radius: 50% 50% 0 0;
+  background: #77bd5b;
+}
+
+.meadow-cottage {
+  position: absolute;
+  width: 34px;
+  height: 22px;
+  right: 68px;
+  bottom: 48px;
+  background: #f5e6cc;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.meadow-cottage::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: -18px;
+  border-left: 23px solid transparent;
+  border-right: 23px solid transparent;
+  border-bottom: 19px solid #c9503d;
 }
 
 @keyframes driftSlow {

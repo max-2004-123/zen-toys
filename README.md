@@ -2,7 +2,7 @@
 
 - **作品集入口**：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)
 
-免建置、打開瀏覽器就能直接玩的九個互動視覺與聲音體驗：
+免建置、打開瀏覽器就能直接玩的十個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
 - **入口**：`aetherium/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/aetherium/`](https://max-2004-123.github.io/zen-toys/aetherium/)）
@@ -67,6 +67,13 @@
 - **特色**：
   - 6／8／12／16 軸即時鏡面萬花筒對稱繪圖，搭配離屏清晰緩慢旋轉
   - 支援虹彩光絲、星塵微粒、霓虹光環三種光筆、仙女棒漸隱模式（`F`）、自動綻放（`B`）與匯出 PNG 桌布（`P`）
+
+## 10. Meadow — 微風小農場動態桌布（Cozy Live Farm）
+- **入口**：`cozy-farm/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/cozy-farm/`](https://max-2004-123.github.io/zen-toys/cozy-farm/)）
+- **特色**：
+  - 動態桌布風格的自然日夜循環（自動／清晨／晴日／黃昏／靜夜）與三種天氣（晴朗／細雨／飄花）
+  - 轉動風車、亮燈與冒炊煙的紅瓦小木屋、隨風搖曳成長的麥田與花草、自主散步打盹的小羊、小雞與橘貓
+  - 支援桌布大時鐘（`T`）、輕點寵物互動、滑動吹起微風麥浪與鄉村鳥鳴／夜蟲／微風 Web Audio 音場
 
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：
