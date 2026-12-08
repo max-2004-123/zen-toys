@@ -33,6 +33,8 @@ html, body {
   height: 100%;
   display: block;
   cursor: pointer;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .ui-element {
@@ -48,13 +50,16 @@ body.zen-mode .ui-element {
 /* Live Wallpaper Centered Clock */
 .wallpaper-clock {
   position: fixed;
-  top: 11%;
+  top: 10%;
   left: 50%;
   transform: translateX(-50%);
   text-align: center;
   pointer-events: none;
   z-index: 6;
-  text-shadow: 0 6px 28px rgba(8, 16, 28, 0.38), 0 1px 4px rgba(8, 16, 28, 0.35);
+  padding: 10px 26px 12px;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at center, rgba(16, 28, 48, 0.34) 0%, rgba(16, 28, 48, 0) 76%);
+  text-shadow: 0 3px 16px rgba(10, 20, 36, 0.65), 0 1px 3px rgba(10, 20, 36, 0.72);
   transition: opacity 0.35s ease;
 }
 
