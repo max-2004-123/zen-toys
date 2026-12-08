@@ -1,544 +1,655 @@
-// Meadow — Cinematic WebGL GLSL Volumetric Sky, Clouds & Living Farm Shader
-// 100% GPU procedural art: Rayleigh/Mie sky scattering, directional-lit FBM volumetric clouds,
-// aerial-perspective misty mountains, backlit spinning windmill, warm-lit farmhouse silhouette,
-// wind-rippled golden meadow waves, fireflies, pollen, rain/petals & ACES filmic tone mapping.
+// Meadow — Wallpaper Engine-Grade Live-Painting Farm Animator
+// Uses bespoke watermark-free Ghibli/ligne-claire artwork (farm-scene.jpg) brought to life with:
+// - Real-time foreground golden wheat wind-wave mesh displacement
+// - Precision-aligned spinning 16-blade steel windpump rotor
+// - 2.5D gentle mouse parallax depth
+// - Smooth Dawn / Day / Dusk / Night cinematic color grading
+// - Precision-aligned glowing farmhouse windows & velvety rising chimney smoke
+// - Gliding birds, golden pollen, butterflies, night stars, crescent moon, fireflies, rain & petals
 (function (global) {
+  function lerp(a, b, t) { return a + (b - a) * t; }
   function clamp(v, min, max) { return v < min ? min : v > max ? max : v; }
 
-  const VERT_SRC = `
-    attribute vec2 aPos;
-    varying vec2 vUv;
-    void main() {
-      vUv = aPos * 0.5 + 0.5;
-      gl_Position = vec4(aPos, 0.0, 1.0);
+  // Pixel-accurate normalized landmarks for farm-scene.jpg (16:9)
+  const WINDMILL = { rx: 0.203, ry: 0.408, rFrac: 0.0245 };
+  const CHIMNEYS = [
+    { rx: 0.818, ry: 0.533 },
+    { rx: 0.344, ry: 0.550 }
+  ];
+  const WINDOWS = [
+    // Hero right white farmhouse (dormer, porch, sunlit gable, side wing)
+    { rx: 0.766, ry: 0.614, r: 0.020 },
+    { rx: 0.742, ry: 0.688, r: 0.028 },
+    { rx: 0.766, ry: 0.692, r: 0.026 },
+    { rx: 0.785, ry: 0.690, r: 0.024 },
+    { rx: 0.836, ry: 0.615, r: 0.022 },
+    { rx: 0.820, ry: 0.690, r: 0.026 },
+    { rx: 0.851, ry: 0.690, r: 0.026 },
+    { rx: 0.885, ry: 0.688, r: 0.020 },
+    // Mid-left white farmhouse
+    { rx: 0.304, ry: 0.596, r: 0.018 },
+    { rx: 0.295, ry: 0.635, r: 0.020 },
+    { rx: 0.312, ry: 0.635, r: 0.020 },
+    { rx: 0.352, ry: 0.642, r: 0.028 },
+    // Distant center cottage
+    { rx: 0.566, ry: 0.632, r: 0.018 }
+  ];
+
+  // Time-of-day cinematic grading keyframes (0=midnight, 0.23=dawn, 0.46=day, 0.76=dusk)
+  const GRADE_KEYS = [
+    { t: 0.00, night: 1.00, dusk: 0.00, mult: [34, 48, 94],    screen: [8, 16, 44],  vignette: 0.46 },
+    { t: 0.23, night: 0.16, dusk: 0.00, mult: [248, 208, 188], screen: [42, 18, 24], vignette: 0.22 },
+    { t: 0.38, night: 0.00, dusk: 0.00, mult: [255, 255, 255], screen: [0, 0, 0],    vignette: 0.12 },
+    { t: 0.64, night: 0.00, dusk: 0.00, mult: [255, 252, 246], screen: [5, 3, 0],    vignette: 0.14 },
+    { t: 0.76, night: 0.26, dusk: 1.00, mult: [242, 156, 112], screen: [52, 18, 22], vignette: 0.28 },
+    { t: 0.90, night: 0.92, dusk: 0.14, mult: [46, 56, 102],   screen: [14, 18, 44], vignette: 0.42 },
+    { t: 1.00, night: 1.00, dusk: 0.00, mult: [34, 48, 94],    screen: [8, 16, 44],  vignette: 0.46 }
+  ];
+
+  function sampleGrade(tNorm) {
+    const t = ((tNorm % 1) + 1) % 1;
+    for (let i = 0; i < GRADE_KEYS.length - 1; i++) {
+      const a = GRADE_KEYS[i];
+      const b = GRADE_KEYS[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const f = (t - a.t) / Math.max(0.0001, b.t - a.t);
+        return {
+          night: lerp(a.night, b.night, f),
+          dusk: lerp(a.dusk, b.dusk, f),
+          mult: [
+            Math.round(lerp(a.mult[0], b.mult[0], f)),
+            Math.round(lerp(a.mult[1], b.mult[1], f)),
+            Math.round(lerp(a.mult[2], b.mult[2], f))
+          ],
+          screen: [
+            Math.round(lerp(a.screen[0], b.screen[0], f)),
+            Math.round(lerp(a.screen[1], b.screen[1], f)),
+            Math.round(lerp(a.screen[2], b.screen[2], f))
+          ],
+          vignette: lerp(a.vignette, b.vignette, f)
+        };
+      }
     }
-  `;
-
-  const FRAG_SRC = `
-    precision highp float;
-    varying vec2 vUv;
-
-    uniform vec2 uRes;
-    uniform float uTime;
-    uniform float uDay;       // 0..1 (0=midnight, 0.24=dawn, 0.48=day, 0.77=dusk)
-    uniform float uWind;
-    uniform float uWeather;   // 0=clear, 1=rain, 2=petals
-    uniform vec2 uMouse;      // -1..1 gentle parallax
-    uniform vec3 uClick;      // xy=uv, z=strength
-
-    // --- Noise & FBM primitives ---
-    float hash12(vec2 p) {
-      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-      p3 += dot(p3, p3.yzx + 33.33);
-      return fract((p3.x + p3.y) * p3.z);
-    }
-
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      float a = hash12(i);
-      float b = hash12(i + vec2(1.0, 0.0));
-      float c = hash12(i + vec2(0.0, 1.0));
-      float d = hash12(i + vec2(1.0, 1.0));
-      return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-    }
-
-    const mat2 ROT = mat2(0.80, -0.60, 0.60, 0.80);
-
-    float fbm(vec2 p) {
-      float v = 0.0;
-      float a = 0.5;
-      for (int i = 0; i < 5; i++) {
-        v += a * noise(p);
-        p = ROT * p * 2.04 + vec2(1.7, 9.2);
-        a *= 0.5;
-      }
-      return v;
-    }
-
-    float fbmLow(vec2 p) {
-      float v = 0.0;
-      float a = 0.5;
-      for (int i = 0; i < 3; i++) {
-        v += a * noise(p);
-        p = ROT * p * 2.02 + vec2(3.1, 4.7);
-        a *= 0.5;
-      }
-      return v;
-    }
-
-    // Smooth terrain height profiles
-    float mtnFarH(float x) {
-      return 0.44 + 0.068 * sin(x * 2.4 + 0.5) + 0.032 * sin(x * 5.7 - 1.2) + 0.025 * fbmLow(vec2(x * 3.8, 1.2));
-    }
-    float mtnMidH(float x) {
-      return 0.375 + 0.048 * sin(x * 3.1 + 2.4) + 0.018 * sin(x * 7.2) + 0.016 * fbmLow(vec2(x * 5.2, 4.5));
-    }
-    float hillNearH(float x) {
-      return 0.315 + 0.032 * sin(x * 2.2 - 0.8) + 0.012 * cos(x * 5.5);
-    }
-    float meadowRidgeH(float x) {
-      return 0.255 + 0.028 * cos(x * 1.9 + 0.6) + 0.008 * sin(x * 4.8);
-    }
-
-    // --- Volumetric Cloud Density (projected onto sky plane for authentic 3D horizon perspective!) ---
-    float cloudDensity(vec2 p, float t) {
-      vec2 q = p + vec2(t * 0.035, 0.0);
-      float n1 = fbm(q * 1.15);
-      float n2 = fbm(q * 2.45 + vec2(n1 * 0.65, -t * 0.02));
-      float d = n1 * 0.68 + n2 * 0.32;
-      float cov = mix(0.46, 0.34, step(0.5, uWeather) * step(uWeather, 1.5)); // thicker in rain
-      return smoothstep(cov, cov + 0.34, d);
-    }
-
-    // --- ACES Filmic Tone Mapping ---
-    vec3 aces(vec3 x) {
-      return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
-    }
-
-    void main() {
-      vec2 uv = vUv;
-      float aspect = uRes.x / max(1.0, uRes.y);
-
-      // Gentle 2.5D parallax offset
-      vec2 cam = uMouse * vec2(0.014, 0.008);
-      vec2 p = vec2((uv.x - 0.5) * aspect, uv.y) - cam;
-
-      // Time-of-day weights
-      float sunPhase = (uDay - 0.22) * 6.2831853;
-      float sunElev = sin(sunPhase);                     // -1 midnight .. +1 noon
-      float dayW   = smoothstep(-0.08, 0.38, sunElev);
-      float nightW = smoothstep(0.12, -0.32, sunElev);
-      float twiW   = clamp(1.0 - abs(sunElev - 0.05) * 3.1, 0.0, 1.0); // dawn & dusk golden hour!
-      float rainW  = smoothstep(0.4, 1.0, uWeather) * (1.0 - smoothstep(1.4, 2.0, uWeather));
-
-      // Sun & Moon positions
-      float sunX = mix(-0.62, 0.62, clamp((uDay - 0.18) / 0.64, 0.0, 1.0)) * aspect * 0.68;
-      float sunY = 0.36 + clamp(sunElev, -0.25, 1.0) * 0.46;
-      vec2 sunPos = vec2(sunX, sunY);
-      vec2 moonPos = vec2(aspect * 0.29, 0.80);
-
-      // --- 1. ATMOSPHERIC RAYLEIGH / MIE SKY ---
-      vec3 skyDayTop   = vec3(0.14, 0.42, 0.78);
-      vec3 skyDayBot   = vec3(0.68, 0.87, 0.96);
-      vec3 skyTwiTop   = vec3(0.16, 0.14, 0.36);
-      vec3 skyTwiBot   = vec3(0.98, 0.54, 0.32);
-      vec3 skyNightTop = vec3(0.015, 0.028, 0.075);
-      vec3 skyNightBot = vec3(0.06, 0.10, 0.22);
-
-      vec3 skyTop = skyDayTop * dayW + skyTwiTop * twiW + skyNightTop * nightW;
-      vec3 skyBot = skyDayBot * dayW + skyTwiBot * twiW + skyNightBot * nightW;
-      skyTop /= max(0.001, dayW + twiW + nightW);
-      skyBot /= max(0.001, dayW + twiW + nightW);
-
-      // Overcast softening in rain
-      skyTop = mix(skyTop, vec3(0.22, 0.28, 0.36) * (1.0 - nightW * 0.75), rainW * 0.55);
-      skyBot = mix(skyBot, vec3(0.45, 0.52, 0.58) * (1.0 - nightW * 0.75), rainW * 0.45);
-
-      float skyGrad = pow(clamp((uv.y - 0.28) / 0.72, 0.0, 1.0), 0.72);
-      vec3 col = mix(skyBot, skyTop, skyGrad);
-
-      // Sun disc + Mie scattering glow
-      float dSun = length(p - sunPos);
-      float sunVis = smoothstep(-0.14, 0.12, sunElev) * (1.0 - rainW * 0.65);
-      vec3 sunColor = mix(vec3(1.0, 0.48, 0.22), vec3(1.0, 0.96, 0.85), dayW);
-      col += sunColor * exp(-dSun * 3.8) * 0.52 * sunVis;
-      col += vec3(1.0, 0.96, 0.86) * exp(-dSun * 22.0) * 1.15 * sunVis;
-
-      // Golden horizon atmospheric band
-      float horizGlow = exp(-abs(uv.y - 0.40) * 8.5) * (twiW * 0.55 + dayW * 0.12);
-      col += mix(vec3(1.0, 0.68, 0.42), vec3(1.0, 0.95, 0.82), dayW) * horizGlow;
-
-      // --- 2. NIGHT STARFIELD, MILKY WAY & CRESCENT MOON ---
-      if (nightW > 0.05 && uv.y > 0.34) {
-        // Subtle Milky Way diagonal FBM band
-        vec2 mwUv = ROT * (p * vec2(1.4, 2.2)) + vec2(0.2, 0.4);
-        float mwBand = exp(-abs(mwUv.y - 0.85) * 4.5) * fbm(mwUv * 3.5);
-        col += vec3(0.26, 0.36, 0.62) * mwBand * nightW * 0.38;
-
-        // Crisp multi-scale twinkling stars
-        vec2 starGrid = floor(p * 175.0);
-        float sh = hash12(starGrid);
-        if (sh > 0.986) {
-          vec2 cellUv = fract(p * 175.0) - 0.5;
-          float sd = length(cellUv);
-          float tw = 0.55 + 0.45 * sin(uTime * (2.0 + fract(sh * 53.0) * 3.0) + sh * 100.0);
-          float starB = smoothstep(0.28, 0.02, sd) * tw * nightW * smoothstep(0.34, 0.55, uv.y);
-          vec3 sTint = mix(vec3(0.75, 0.88, 1.0), vec3(1.0, 0.92, 0.78), fract(sh * 19.0));
-          col += sTint * starB * 1.4;
-        }
-
-        // Luminous Crescent Moon (true SDF subtraction, never darkens clouds!)
-        float dm = length(p - moonPos);
-        float dmCut = length(p - (moonPos + vec2(0.014, 0.008)));
-        float moonDisc = smoothstep(0.032, 0.029, dm) * smoothstep(0.024, 0.028, dmCut);
-        col += vec3(0.72, 0.84, 1.0) * exp(-dm * 7.5) * 0.32 * nightW;
-        col += vec3(1.0, 0.97, 0.88) * moonDisc * nightW * 1.25;
-      }
-
-      // --- 3. VOLUMETRIC DIRECTIONALLY-LIT FBM CLOUDS (3D Perspective Sky Plane!) ---
-      if (uv.y > 0.33) {
-        float persp = 1.0 / (uv.y - 0.24);
-        vec2 cloudUv = vec2(p.x * persp * 0.52, persp * 0.42);
-        float windShift = uTime * (0.45 + uWind * 0.25);
-
-        float dens = cloudDensity(cloudUv, windShift);
-        if (dens > 0.01) {
-          // Directional light-marching toward sun for realistic silver-lining & shadow volume!
-          vec2 toSun = normalize(sunPos - p) * vec2(0.14, 0.08);
-          float densSun = cloudDensity(cloudUv + toSun * 0.8, windShift);
-          float lit = clamp(0.62 + (dens - densSun) * 1.65, 0.12, 1.0);
-          float rim = pow(clamp(1.0 - dSun * 1.1, 0.0, 1.0), 3.0) * sunVis;
-
-          vec3 cLitDay   = vec3(1.00, 0.99, 0.97);
-          vec3 cShDay    = vec3(0.58, 0.71, 0.84);
-          vec3 cLitTwi   = vec3(1.00, 0.72, 0.46);
-          vec3 cShTwi    = vec3(0.32, 0.22, 0.38);
-          vec3 cLitNight = vec3(0.24, 0.33, 0.52);
-          vec3 cShNight  = vec3(0.06, 0.09, 0.18);
-
-          vec3 cLit = (cLitDay * dayW + cLitTwi * twiW + cLitNight * nightW) / max(0.001, dayW + twiW + nightW);
-          vec3 cSh  = (cShDay * dayW + cShTwi * twiW + cShNight * nightW) / max(0.001, dayW + twiW + nightW);
-
-          vec3 cloudCol = mix(cSh, cLit, lit) + sunColor * rim * 0.48;
-          // Fade clouds gently into distant horizon haze
-          float horizFade = smoothstep(0.34, 0.50, uv.y);
-          col = mix(col, cloudCol, dens * horizFade * 0.94);
-        }
-      }
-
-      // --- 4. AERIAL-PERSPECTIVE MISTY MOUNTAINS & ROLLING HILLS ---
-      vec3 fogCol = mix(skyBot, vec3(1.0, 0.76, 0.52), twiW * 0.45);
-      fogCol = mix(fogCol, vec3(0.08, 0.13, 0.26), nightW * 0.85);
-
-      // Layer A: Far Misty Mountain Range
-      float hFar = mtnFarH(p.x * 0.95);
-      if (uv.y < hFar) {
-        float slope = (mtnFarH(p.x * 0.95 + 0.01) - hFar) * 32.0;
-        float shade = clamp(0.55 - slope * 0.55, 0.25, 1.0);
-        vec3 mCol = mix(vec3(0.18, 0.34, 0.36), vec3(0.34, 0.52, 0.48), shade);
-        mCol *= mix(vec3(1.0), vec3(1.05, 0.72, 0.58), twiW * 0.7);
-        mCol *= mix(vec3(1.0), vec3(0.18, 0.25, 0.42), nightW);
-        // Aerial perspective fog mist
-        mCol = mix(mCol, fogCol, 0.46);
-        col = mix(col, mCol, smoothstep(hFar, hFar - 0.003, uv.y));
-      }
-
-      // Layer B: Mid Sunlit Rolling Valley Hills
-      float hMid = mtnMidH(p.x * 1.15);
-      if (uv.y < hMid) {
-        float slope = (mtnMidH(p.x * 1.15 + 0.01) - hMid) * 38.0;
-        float shade = clamp(0.58 - slope * 0.65, 0.22, 1.0);
-        float tex = fbmLow(vec2(p.x * 14.0, uv.y * 32.0));
-        vec3 hCol = mix(vec3(0.24, 0.42, 0.26), vec3(0.56, 0.68, 0.32), shade * 0.75 + tex * 0.25);
-        hCol *= mix(vec3(1.0), vec3(1.12, 0.68, 0.42), twiW * 0.8);
-        hCol *= mix(vec3(1.0), vec3(0.15, 0.22, 0.36), nightW);
-        hCol = mix(hCol, fogCol, 0.26);
-        col = mix(col, hCol, smoothstep(hMid, hMid - 0.003, uv.y));
-      }
-
-      // Layer C: Near Pastoral Hill with Farmhouse Silhouette, Glowing Windows & Spinning Windmill!
-      float hNear = hillNearH(p.x * 1.35);
-      if (uv.y < hNear) {
-        float tex = fbmLow(vec2(p.x * 20.0, uv.y * 45.0));
-        vec3 nCol = mix(vec3(0.22, 0.38, 0.20), vec3(0.54, 0.64, 0.26), tex);
-        // Subtle sunlit golden meadow stripes in valley
-        float cropStripe = smoothstep(0.45, 0.75, sin(p.x * 95.0)) * smoothstep(0.18, 0.04, abs(p.x - 0.02)) * smoothstep(0.23, 0.27, uv.y);
-        nCol = mix(nCol, vec3(0.16, 0.34, 0.22), cropStripe * 0.45);
-        nCol *= mix(vec3(1.0), vec3(1.10, 0.62, 0.38), twiW * 0.85);
-        nCol *= mix(vec3(1.0), vec3(0.12, 0.18, 0.30), nightW);
-        nCol = mix(nCol, fogCol, 0.12);
-        col = mix(col, nCol, smoothstep(hNear, hNear - 0.003, uv.y));
-      }
-
-      // --- 5. BACKLIT FARMHOUSE, GLOWING WINDOWS, CHIMNEY SMOKE & SPINNING WINDMILL ---
-      vec3 structDark = mix(vec3(0.16, 0.22, 0.24), vec3(0.12, 0.10, 0.16), twiW);
-      structDark = mix(structDark, vec3(0.04, 0.06, 0.11), nightW);
-      vec3 structLit  = mix(vec3(0.86, 0.88, 0.86), vec3(0.92, 0.68, 0.50), twiW);
-      structLit = mix(structLit, vec3(0.18, 0.24, 0.36), nightW);
-
-      // 5a. Tall Steel Windpump on Left Ridge (p.x ~ -0.48)
-      vec2 wmBase = vec2(-0.48, hillNearH(-0.48 * 1.35) - 0.01);
-      vec2 wmTop  = wmBase + vec2(0.0, 0.195);
-      // Tapered steel tower
-      if (p.y > wmBase.y && p.y < wmTop.y) {
-        float tf = (p.y - wmBase.y) / (wmTop.y - wmBase.y);
-        float halfW = mix(0.019, 0.0035, tf);
-        float dx = abs(p.x - wmBase.x);
-        float leg = smoothstep(0.0024, 0.001, abs(dx - halfW));
-        float brace = smoothstep(0.0018, 0.0006, abs(sin(tf * 22.0) * halfW - dx)) * step(dx, halfW);
-        float towerMask = clamp(leg + brace * 0.85, 0.0, 1.0);
-        col = mix(col, structDark, towerMask * 0.92);
-      }
-      // Spinning 12-blade turbine wheel!
-      vec2 wRel = p - wmTop;
-      float wDist = length(wRel);
-      if (wDist < 0.052) {
-        float wAng = atan(wRel.y, wRel.x) + uTime * (1.35 + abs(uWind) * 1.4);
-        float blades = smoothstep(0.35, 0.72, cos(wAng * 12.0)) * smoothstep(0.050, 0.045, wDist) * smoothstep(0.008, 0.013, wDist);
-        float rim = smoothstep(0.0028, 0.001, abs(wDist - 0.036)) + smoothstep(0.009, 0.006, wDist);
-        float rotorMask = clamp(blades * 0.85 + rim, 0.0, 1.0);
-        col = mix(col, structDark, rotorMask * 0.92);
-      }
-
-      // 5b. Cozy Gabled Farmhouse on Right Ridge (p.x ~ 0.36)
-      vec2 fhBase = vec2(0.36, hillNearH(0.36 * 1.35) - 0.012);
-      vec2 fRel = p - fhBase;
-      float wallMask = step(abs(fRel.x), 0.056) * step(0.0, fRel.y) * step(fRel.y, 0.046);
-      float roofMask = step(0.044, fRel.y) * step(fRel.y, 0.088 - abs(fRel.x) * 0.62) * step(abs(fRel.x), 0.068);
-      float chimMask = step(abs(fRel.x - 0.032), 0.007) * step(0.055, fRel.y) * step(fRel.y, 0.098);
-
-      if (wallMask > 0.5) {
-        vec3 wCol = mix(structLit, structDark, smoothstep(-0.01, 0.02, fRel.x));
-        col = wCol;
-      }
-      if (roofMask > 0.5 || chimMask > 0.5) {
-        col = mix(structDark, vec3(0.34, 0.42, 0.50), dayW * 0.55);
-      }
-
-      // Warm Glowing Farmhouse Windows & Porch Light (at Dusk & Night!)
-      float lampW = clamp(nightW * 1.1 + twiW * 0.85, 0.0, 1.0);
-      vec2 win1 = fhBase + vec2(-0.026, 0.024);
-      vec2 win2 = fhBase + vec2(0.006, 0.024);
-      vec2 win3 = fhBase + vec2(0.032, 0.022);
-      float wRect1 = step(abs(p.x - win1.x), 0.007) * step(abs(p.y - win1.y), 0.009);
-      float wRect2 = step(abs(p.x - win2.x), 0.007) * step(abs(p.y - win2.y), 0.009);
-      float wRect3 = step(abs(p.x - win3.x), 0.006) * step(abs(p.y - win3.y), 0.008);
-      float winMask = clamp(wRect1 + wRect2 + wRect3, 0.0, 1.0);
-      if (winMask > 0.5) {
-        col = mix(vec3(0.14, 0.22, 0.30), vec3(1.0, 0.86, 0.46), lampW);
-      }
-      if (lampW > 0.05) {
-        float wGlow = exp(-length(p - (fhBase + vec2(0.0, 0.024))) * 14.0) * lampW;
-        col += vec3(1.0, 0.72, 0.30) * wGlow * 0.55;
-      }
-
-      // Soft Curling FBM Chimney Smoke
-      vec2 smOrigin = fhBase + vec2(0.032, 0.098);
-      vec2 smRel = p - smOrigin;
-      if (smRel.y > 0.0 && smRel.y < 0.22) {
-        float driftX = smRel.y * (0.45 + uWind * 0.35) + sin(smRel.y * 28.0 - uTime * 2.0) * 0.014;
-        float spread = 0.012 + smRel.y * 0.22;
-        float smEnv = exp(-pow((smRel.x - driftX) / spread, 2.0)) * smoothstep(0.0, 0.03, smRel.y) * smoothstep(0.22, 0.05, smRel.y);
-        float smTex = fbmLow(vec2(smRel.x * 26.0 - uTime * 0.7, smRel.y * 22.0 - uTime * 1.4));
-        vec3 smCol = mix(vec3(0.92, 0.94, 0.96), vec3(0.32, 0.40, 0.56), nightW);
-        col = mix(col, smCol, smEnv * smTex * 0.58);
-      }
-
-      // --- 6. LUSH WIND-RIPPLED FOREGROUND GOLDEN MEADOW SEA (Domain-Warped FBM!) ---
-      float hMeadow = meadowRidgeH(p.x * 1.45);
-      // Organic swaying grass tips along the meadow ridge crest
-      float crestSway = sin(p.x * 58.0 - uTime * (2.6 + uWind * 1.4)) * 0.005 + fbmLow(vec2(p.x * 42.0 - uTime * 0.8, 2.0)) * 0.012;
-      float mEdge = hMeadow + crestSway;
-
-      if (uv.y < mEdge) {
-        float depth = clamp((mEdge - uv.y) / max(0.001, mEdge), 0.0, 1.0); // 0 at ridge -> 1 at very bottom
-        float windPhase = uTime * (1.8 + uWind * 1.05);
-
-        // Large-scale traveling wind waves sweeping across the meadow
-        float windWave = fbmLow(vec2(p.x * 2.8 - windPhase * 0.65, depth * 3.2));
-        // Fine diagonal wind-swept grass/wheat blades (no horizontal banding!)
-        vec2 bladeUv = vec2(p.x * (34.0 + depth * 18.0) - depth * 12.0 + windWave * 2.4, depth * 7.5);
-        float fineBlades = fbm(bladeUv);
-
-        // Interactive cursor breeze ripple
-        float clickWave = 0.0;
-        if (uClick.z > 0.01) {
-          float cd = length(uv - uClick.xy);
-          clickWave = sin(cd * 42.0 - uTime * 9.0) * exp(-cd * 6.5) * uClick.z * 0.35;
-        }
-
-        // Rich golden-amber sunlit wheat tones with shimmering wind-crest highlights
-        vec3 gDark = vec3(0.20, 0.15, 0.05);
-        vec3 gMid  = vec3(0.62, 0.46, 0.15);
-        vec3 gLit  = vec3(0.96, 0.82, 0.38);
-
-        float shimmer = smoothstep(0.38, 0.78, windWave + clickWave) * (0.45 + 0.55 * fineBlades);
-        vec3 grassCol = mix(gDark, gMid, smoothstep(0.20, 0.74, fineBlades));
-        grassCol = mix(grassCol, gLit, shimmer * (0.60 + 0.40 * depth));
-
-        // Time-of-day grading on the grass sea
-        grassCol *= mix(vec3(1.0), vec3(1.16, 0.64, 0.36), twiW * 0.88);
-        grassCol *= mix(vec3(1.0), vec3(0.14, 0.20, 0.32), nightW);
-
-        // Soft backlit rim glow along the ridge crest
-        float crestRim = exp(-depth * 14.0) * (dayW * 0.22 + twiW * 0.58);
-        grassCol += sunColor * crestRim;
-
-        col = mix(col, grassCol, smoothstep(mEdge, mEdge - 0.004, uv.y));
-      }
-
-      // --- 7. FLOATING GOLDEN POLLEN (DAY) / GLOWING FIREFLIES (NIGHT) ---
-      for (int i = 0; i < 18; i++) {
-        float fi = float(i);
-        float seed = fract(sin(fi * 78.233) * 43758.5453);
-        float fx = fract(seed * 1.7 + uTime * (0.018 + seed * 0.02) * (1.0 + uWind * 0.4)) * aspect - aspect * 0.5;
-        float fy = 0.06 + fract(seed * 3.1) * 0.36 + sin(uTime * (1.2 + seed) + fi) * 0.035;
-        float d = length(p - vec2(fx, fy));
-        float pulse = 0.25 + 0.75 * (0.5 + 0.5 * sin(uTime * (2.2 + seed * 2.0) + fi * 2.1));
-
-        // Fireflies at dusk/night, golden pollen motes by day
-        float glowSize = mix(0.006, 0.015, nightW);
-        float intensity = exp(-d / glowSize) * pulse;
-        vec3 moteCol = mix(vec3(1.0, 0.94, 0.70) * 0.35, vec3(0.95, 1.0, 0.48) * 1.1, clamp(nightW + twiW * 0.6, 0.0, 1.0));
-        col += moteCol * intensity;
-      }
-
-      // --- 8. WEATHER OVERLAYS (RAIN STREAKS / FALLING SAKURA PETALS) ---
-      if (rainW > 0.05) {
-        vec2 rUv = p * vec2(28.0, 6.0) + vec2(uTime * 3.2, uTime * 11.5);
-        float rCell = hash12(floor(rUv));
-        if (rCell > 0.90) {
-          vec2 rf = fract(rUv);
-          float streak = smoothstep(0.08, 0.0, abs(rf.x - 0.5)) * smoothstep(0.0, 0.4, rf.y) * smoothstep(1.0, 0.5, rf.y);
-          col += vec3(0.65, 0.78, 0.90) * streak * rainW * 0.35;
-        }
-      }
-      if (uWeather > 1.5) {
-        for (int i = 0; i < 16; i++) {
-          float fi = float(i);
-          float s = fract(sin(fi * 45.164) * 19384.23);
-          float px = fract(s * 2.3 + uTime * (0.045 + s * 0.03) + sin(uTime + fi) * 0.02) * aspect - aspect * 0.5;
-          float py = fract(s * 4.1 - uTime * (0.055 + s * 0.025));
-          float pd = length(p - vec2(px, py));
-          col = mix(col, mix(vec3(1.0, 0.80, 0.88), vec3(0.62, 0.55, 0.70), nightW), smoothstep(0.007, 0.002, pd) * 0.85);
-        }
-      }
-
-      // --- 9. FILMIC ACES TONE MAPPING & SUBTLE CINEMATIC VIGNETTE ---
-      col = aces(col);
-      vec2 vDist = uv - 0.5;
-      col *= 1.0 - dot(vDist, vDist) * mix(0.28, 0.58, nightW);
-
-      gl_FragColor = vec4(col, 1.0);
-    }
-  `;
+    return GRADE_KEYS[2];
+  }
 
   class FarmEngine {
     constructor(canvas, audio) {
       this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
       this.audio = audio;
 
+      this.width = window.innerWidth;
+      this.height = window.innerHeight;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
       this.timeMode = 'auto';
-      this.weather = 'clear'; // clear | rain | petals
-      this.dayCycle = 0.70;   // Open on breathtaking Golden Hour sunset!
+      this.weather = 'clear';
+      this.dayCycle = 0.46; // Crisp sunlit afternoon start
       this.time = 0;
 
       this.windBase = 0.65;
       this.windGust = 0;
+      this.rotorAngle = 0;
+
       this.targetParallax = { x: 0, y: 0 };
       this.parallax = { x: 0, y: 0 };
-      this.clickWave = { x: 0.5, y: 0.2, strength: 0 };
 
-      this.initGL();
+      this.img = new Image();
+      this.imgLoaded = false;
+      this.img.onload = () => { this.imgLoaded = true; };
+      this.img.src = 'farm-scene.jpg';
+
+      this.stars = [];
+      this.shootingStars = [];
+      this.birds = [];
+      this.smoke = [];
+      this.pollen = [];
+      this.butterflies = [];
+      this.fireflies = [];
+      this.raindrops = [];
+      this.petals = [];
+      this.sparkles = [];
+
       this.resize();
-    }
-
-    initGL() {
-      const gl = this.canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true }) ||
-                 this.canvas.getContext('experimental-webgl', { antialias: false, alpha: false });
-      if (!gl) throw new Error('WebGL not supported');
-      this.gl = gl;
-
-      const compile = (type, src) => {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          throw new Error(gl.getShaderInfoLog(sh));
-        }
-        return sh;
-      };
-
-      const prog = gl.createProgram();
-      gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT_SRC));
-      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG_SRC));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(prog));
-      }
-      gl.useProgram(prog);
-      this.program = prog;
-
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, 'aPos');
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-
-      this.u = {
-        res: gl.getUniformLocation(prog, 'uRes'),
-        time: gl.getUniformLocation(prog, 'uTime'),
-        day: gl.getUniformLocation(prog, 'uDay'),
-        wind: gl.getUniformLocation(prog, 'uWind'),
-        weather: gl.getUniformLocation(prog, 'uWeather'),
-        mouse: gl.getUniformLocation(prog, 'uMouse'),
-        click: gl.getUniformLocation(prog, 'uClick')
-      };
+      this.initEffects();
     }
 
     resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // crisp & super smooth 60fps!
       this.width = window.innerWidth;
       this.height = window.innerHeight;
-      this.canvas.width = Math.floor(this.width * dpr);
-      this.canvas.height = Math.floor(this.height * dpr);
-      this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = Math.floor(this.width * this.dpr);
+      this.canvas.height = Math.floor(this.height * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.initStars();
+    }
+
+    initStars() {
+      this.stars = [];
+      for (let i = 0; i < 160; i++) {
+        this.stars.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height * 0.46,
+          r: 0.6 + Math.random() * 1.4,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    initEffects() {
+      const w = this.width;
+      const h = this.height;
+
+      this.birds = [];
+      for (let i = 0; i < 6; i++) {
+        this.birds.push({
+          x: w * 0.28 + i * 26,
+          y: h * (0.14 + (i % 3) * 0.045),
+          speed: 22 + Math.random() * 10,
+          phase: i * 1.15,
+          scale: 0.75 + Math.random() * 0.42
+        });
+      }
+
+      this.pollen = [];
+      for (let i = 0; i < 44; i++) {
+        this.pollen.push({
+          x: Math.random() * w,
+          y: h * (0.45 + Math.random() * 0.55),
+          r: 1.0 + Math.random() * 1.8,
+          vx: 8 + Math.random() * 14,
+          vy: -3 - Math.random() * 6,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      this.butterflies = [];
+      for (let i = 0; i < 6; i++) {
+        this.butterflies.push({
+          x: Math.random() * w,
+          y: h * (0.68 + Math.random() * 0.26),
+          vx: (Math.random() - 0.5) * 32,
+          phase: Math.random() * Math.PI * 2,
+          color: ['#fff2a8', '#ffc4de', '#b8f0ff', '#ffe28a'][i % 4]
+        });
+      }
+
+      this.fireflies = [];
+      for (let i = 0; i < 45; i++) {
+        this.fireflies.push({
+          x: Math.random() * w,
+          y: h * (0.56 + Math.random() * 0.42),
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.45 + Math.random() * 0.85
+        });
+      }
+
+      this.raindrops = [];
+      for (let i = 0; i < 140; i++) {
+        this.raindrops.push({ x: Math.random() * w, y: Math.random() * h, len: 14 + Math.random() * 16, speed: 480 + Math.random() * 240 });
+      }
+
+      this.petals = [];
+      for (let i = 0; i < 36; i++) {
+        this.petals.push({ x: Math.random() * w, y: Math.random() * h, size: 3.5 + Math.random() * 3.5, rot: Math.random() * Math.PI * 2, phase: Math.random() * Math.PI * 2 });
+      }
     }
 
     setTimeMode(mode) {
       this.timeMode = mode;
-      const fixed = { dawn: 0.24, day: 0.48, dusk: 0.70, night: 0.96 };
+      const fixed = { dawn: 0.23, day: 0.46, dusk: 0.76, night: 0.98 };
       if (fixed[mode] !== undefined) this.dayCycle = fixed[mode];
     }
 
     setWeather(w) { this.weather = w; }
-    addWindGust(amount) { this.windGust = clamp(this.windGust + amount, -2.5, 2.5); }
+    addWindGust(amount) { this.windGust = clamp(this.windGust + amount, -3.0, 3.0); }
     setParallax(nx, ny) {
       this.targetParallax.x = clamp(nx, -1, 1);
       this.targetParallax.y = clamp(ny, -1, 1);
     }
 
     handleClick(x, y) {
-      this.addWindGust(0.9);
-      this.clickWave.x = x / Math.max(1, this.width);
-      this.clickWave.y = 1.0 - y / Math.max(1, this.height);
-      this.clickWave.strength = 1.0;
+      this.addWindGust(0.8);
+      for (let i = 0; i < 12; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 24 + Math.random() * 55;
+        this.sparkles.push({
+          x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 16,
+          r: 1.4 + Math.random() * 2.2, alpha: 1,
+          color: i % 2 === 0 ? '#fff2b0' : '#ffd27d'
+        });
+      }
       if (this.audio) this.audio.playHappyPop(0.95 + Math.random() * 0.35);
+    }
+
+    getImageRect() {
+      const iw = this.imgLoaded ? this.img.naturalWidth : 16;
+      const ih = this.imgLoaded ? this.img.naturalHeight : 9;
+      const pad = 22;
+      const scale = Math.max((this.width + pad * 2) / iw, (this.height + pad * 2) / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (this.width - dw) * 0.5 - this.parallax.x * 12;
+      const dy = (this.height - dh) * 0.5 - this.parallax.y * 8;
+      return { dx, dy, dw, dh, iw, ih, scale };
     }
 
     update(dt) {
       const dtSec = Math.min(dt / 1000, 0.05);
       this.time += dtSec;
 
-      if (this.timeMode === 'auto') {
-        this.dayCycle = (this.dayCycle + dtSec / 110) % 1;
+      if (this.timeMode === 'auto') this.dayCycle = (this.dayCycle + dtSec / 110) % 1;
+
+      const grade = sampleGrade(this.dayCycle);
+      const isNight = grade.night > 0.55;
+      if (this.audio) this.audio.setAtmosphere(isNight, this.weather === 'rain');
+
+      this.parallax.x += (this.targetParallax.x - this.parallax.x) * Math.min(1, dtSec * 4.5);
+      this.parallax.y += (this.targetParallax.y - this.parallax.y) * Math.min(1, dtSec * 4.5);
+
+      this.windGust *= Math.pow(0.95, dtSec * 60);
+      const totalWind = this.windBase + this.windGust;
+      this.rotorAngle += (1.15 + Math.abs(totalWind) * 1.4) * dtSec;
+
+      for (let i = 0; i < this.birds.length; i++) {
+        const b = this.birds[i];
+        b.phase += dtSec * 7.5;
+        b.x += (b.speed + totalWind * 8) * dtSec;
+        b.y += Math.sin(this.time * 0.9 + i) * 5 * dtSec;
+        if (b.x > this.width + 40) { b.x = -40 - Math.random() * 80; b.y = this.height * (0.10 + Math.random() * 0.22); }
       }
 
-      const sunElev = Math.sin((this.dayCycle - 0.22) * Math.PI * 2);
-      if (this.audio) this.audio.setAtmosphere(sunElev < -0.1, this.weather === 'rain');
+      const rect = this.getImageRect();
+      if (Math.random() < (isNight || grade.dusk > 0.3 ? 0.16 : 0.08) * (dtSec * 60)) {
+        const ch = CHIMNEYS[Math.random() < 0.72 ? 0 : 1];
+        this.smoke.push({
+          x: rect.dx + ch.rx * rect.dw,
+          y: rect.dy + ch.ry * rect.dh,
+          r: 4 + Math.random() * 3.5,
+          alpha: 0.40
+        });
+      }
+      for (let i = this.smoke.length - 1; i >= 0; i--) {
+        const sm = this.smoke[i];
+        sm.y -= 17 * dtSec; sm.x += (11 + totalWind * 15) * dtSec; sm.r += 7.5 * dtSec; sm.alpha -= 0.11 * dtSec;
+        if (sm.alpha <= 0) this.smoke.splice(i, 1);
+      }
 
-      this.parallax.x += (this.targetParallax.x - this.parallax.x) * Math.min(1, dtSec * 4.0);
-      this.parallax.y += (this.targetParallax.y - this.parallax.y) * Math.min(1, dtSec * 4.0);
-      this.windGust *= Math.pow(0.95, dtSec * 60);
-      this.clickWave.strength = Math.max(0, this.clickWave.strength - dtSec * 0.9);
+      if (isNight && Math.random() < 0.009 * (dtSec * 60)) {
+        this.shootingStars.push({
+          x: this.width * (0.2 + Math.random() * 0.7), y: this.height * (0.04 + Math.random() * 0.22),
+          vx: -380 - Math.random() * 200, vy: 130 + Math.random() * 90, alpha: 1
+        });
+      }
+      for (let i = this.shootingStars.length - 1; i >= 0; i--) {
+        const ss = this.shootingStars[i];
+        ss.x += ss.vx * dtSec; ss.y += ss.vy * dtSec; ss.alpha -= 1.4 * dtSec;
+        if (ss.alpha <= 0) this.shootingStars.splice(i, 1);
+      }
+
+      for (let i = 0; i < this.pollen.length; i++) {
+        const p = this.pollen[i];
+        p.phase += dtSec * 1.8; p.x += (p.vx + totalWind * 24) * dtSec; p.y += (p.vy + Math.sin(p.phase) * 8) * dtSec;
+        if (p.x > this.width + 15) p.x = -15;
+        if (p.x < -15) p.x = this.width + 15;
+        if (p.y < this.height * 0.35) p.y = this.height + 10;
+      }
+      for (let i = 0; i < this.butterflies.length; i++) {
+        const b = this.butterflies[i];
+        b.phase += dtSec * 13; b.x += (b.vx + totalWind * 18) * dtSec; b.y += Math.sin(b.phase * 0.4) * 20 * dtSec;
+        if (b.x > this.width + 20) b.x = -20;
+        if (b.x < -20) b.x = this.width + 20;
+      }
+      for (let i = 0; i < this.fireflies.length; i++) {
+        const f = this.fireflies[i];
+        f.phase += dtSec * f.speed * 2.4; f.x += Math.cos(f.phase * 0.6) * 15 * dtSec; f.y += Math.sin(f.phase * 0.9) * 11 * dtSec;
+      }
+      if (this.weather === 'rain') {
+        for (let i = 0; i < this.raindrops.length; i++) {
+          const r = this.raindrops[i];
+          r.y += r.speed * dtSec; r.x += (40 + totalWind * 65) * dtSec;
+          if (r.y > this.height) { r.y = -20; r.x = Math.random() * this.width; }
+        }
+      } else if (this.weather === 'petals') {
+        for (let i = 0; i < this.petals.length; i++) {
+          const p = this.petals[i];
+          p.phase += dtSec * 2.4; p.x += (30 + totalWind * 44 + Math.sin(p.phase) * 16) * dtSec; p.y += (24 + Math.cos(p.phase) * 8) * dtSec; p.rot += dtSec * 1.5;
+          if (p.x > this.width + 20) p.x = -20;
+          if (p.y > this.height + 20) { p.y = -20; p.x = Math.random() * this.width; }
+        }
+      }
+      for (let i = this.sparkles.length - 1; i >= 0; i--) {
+        const sp = this.sparkles[i];
+        sp.x += sp.vx * dtSec; sp.y += sp.vy * dtSec; sp.vx *= 0.96; sp.vy *= 0.96; sp.alpha -= 1.1 * dtSec;
+        if (sp.alpha <= 0) this.sparkles.splice(i, 1);
+      }
+    }
+
+    drawSpinningWindmillRotor(rect) {
+      const ctx = this.ctx;
+      const cx = rect.dx + WINDMILL.rx * rect.dw;
+      const cy = rect.dy + WINDMILL.ry * rect.dh;
+      const r = WINDMILL.rFrac * rect.dw;
+
+      ctx.save();
+      // Gently mask static rotor with soft blended sky-cloud tone
+      const maskGrad = ctx.createRadialGradient(cx, cy, r * 0.52, cx, cy, r * 1.12);
+      maskGrad.addColorStop(0, '#ddeaf2');
+      maskGrad.addColorStop(0.75, 'rgba(210, 228, 240, 0.88)');
+      maskGrad.addColorStop(1, 'rgba(210, 228, 240, 0)');
+      ctx.fillStyle = maskGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 1.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.translate(cx, cy);
+      ctx.rotate(this.rotorAngle);
+
+      const blades = 16;
+      for (let i = 0; i < blades; i++) {
+        const ang = (i / blades) * Math.PI * 2;
+        ctx.save();
+        ctx.rotate(ang);
+        ctx.fillStyle = i % 2 === 0 ? '#2b3d4a' : '#586e7d';
+        ctx.beginPath();
+        ctx.moveTo(r * 0.22, -r * 0.042);
+        ctx.lineTo(r * 0.98, -r * 0.09);
+        ctx.lineTo(r * 0.98, r * 0.07);
+        ctx.lineTo(r * 0.22, r * 0.032);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = '#1f2e38';
+      ctx.lineWidth = Math.max(1.1, r * 0.045);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1c2832';
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawSwayingWheatOverlay(rect) {
+      const ctx = this.ctx;
+      const wind = this.windBase + this.windGust;
+      const startFrac = 0.76;
+      const strips = 42;
+      const srcStartY = rect.ih * startFrac;
+      const srcBandH = rect.ih * (1 - startFrac);
+      const dstStartY = rect.dy + rect.dh * startFrac;
+      const dstBandH = rect.dh * (1 - startFrac);
+
+      for (let i = 0; i < strips; i++) {
+        const t = i / strips;
+        const sy = srcStartY + t * srcBandH;
+        const sh = srcBandH / strips + 1;
+        const dy = dstStartY + t * dstBandH;
+        const dh = dstBandH / strips + 1.2;
+
+        const ease = t * t;
+        const wave = Math.sin(this.time * 2.2 - t * 4.5) * (3.2 + Math.abs(wind) * 3.8) + wind * 2.5;
+        const offsetX = wave * ease;
+
+        ctx.drawImage(this.img, 0, sy, rect.iw, sh, rect.dx + offsetX, dy, rect.dw, dh);
+      }
     }
 
     render() {
-      const gl = this.gl;
-      const weatherId = this.weather === 'rain' ? 1.0 : this.weather === 'petals' ? 2.0 : 0.0;
+      const ctx = this.ctx;
+      const w = this.width;
+      const h = this.height;
+      const grade = sampleGrade(this.dayCycle);
+      const night = grade.night;
 
-      gl.uniform2f(this.u.res, this.canvas.width, this.canvas.height);
-      gl.uniform1f(this.u.time, this.time);
-      gl.uniform1f(this.u.day, this.dayCycle);
-      gl.uniform1f(this.u.wind, this.windBase + this.windGust);
-      gl.uniform1f(this.u.weather, weatherId);
-      gl.uniform2f(this.u.mouse, this.parallax.x, this.parallax.y);
-      gl.uniform3f(this.u.click, this.clickWave.x, this.clickWave.y, this.clickWave.strength);
+      ctx.fillStyle = '#0e1726';
+      ctx.fillRect(0, 0, w, h);
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (!this.imgLoaded) return;
+
+      const rect = this.getImageRect();
+
+      // 1. Bespoke Watermark-Free High-Res Ghibli Farm Painting
+      ctx.drawImage(this.img, rect.dx, rect.dy, rect.dw, rect.dh);
+
+      // 2. Real-time Swaying Foreground Golden Wheat Field
+      this.drawSwayingWheatOverlay(rect);
+
+      // 3. Precision-Aligned Spinning Steel Windpump Rotor
+      this.drawSpinningWindmillRotor(rect);
+
+      // 4. Gliding Birds
+      if (night < 0.55) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(34, 48, 64, ${(0.68 * (1 - night)).toFixed(2)})`;
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < this.birds.length; i++) {
+          const b = this.birds[i];
+          const flap = Math.sin(b.phase) * 3.8 * b.scale;
+          const span = 6.5 * b.scale;
+          ctx.beginPath();
+          ctx.moveTo(b.x - span, b.y + flap);
+          ctx.quadraticCurveTo(b.x - span * 0.35, b.y - 3, b.x, b.y);
+          ctx.quadraticCurveTo(b.x + span * 0.35, b.y - 3, b.x + span, b.y + flap);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 5. Cinematic Day-Night Color Grading
+      const [mr, mg, mb] = grade.mult;
+      if (mr < 254 || mg < 254 || mb < 254) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = `rgb(${mr},${mg},${mb})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+      const [sr, sg, sb] = grade.screen;
+      if (sr > 0 || sg > 0 || sb > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = `rgb(${sr},${sg},${sb})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      // 6. Soft Diagonal Sunbeams (Day / Dawn / Dusk)
+      if (night < 0.45 && this.weather !== 'rain') {
+        const sunVis = 1 - night * 1.6;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let r = 0; r < 3; r++) {
+          const rx = w * (0.28 + r * 0.16);
+          const rayGrad = ctx.createLinearGradient(rx, 0, rx + 220, h * 0.88);
+          rayGrad.addColorStop(0, 'rgba(255, 242, 200, 0)');
+          rayGrad.addColorStop(0.25, `rgba(255, 240, 198, ${(0.06 * sunVis).toFixed(3)})`);
+          rayGrad.addColorStop(1, 'rgba(255, 240, 198, 0)');
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(rx - 30, 0); ctx.lineTo(rx + 60, 0);
+          ctx.lineTo(rx + 280, h * 0.88); ctx.lineTo(rx + 120, h * 0.88);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 7. Night Sky Stars, Shooting Stars & Crescent Moon
+      if (night > 0.25) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < this.stars.length; i++) {
+          const st = this.stars[i];
+          const a = (night - 0.2) * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(this.time * 2.0 + st.phase)));
+          ctx.fillStyle = `rgba(240, 246, 255, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.lineCap = 'round';
+        for (let i = 0; i < this.shootingStars.length; i++) {
+          const ss = this.shootingStars[i];
+          ctx.strokeStyle = `rgba(255, 250, 224, ${ss.alpha.toFixed(2)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ss.x, ss.y); ctx.lineTo(ss.x - ss.vx * 0.08, ss.y - ss.vy * 0.08);
+          ctx.stroke();
+        }
+        if (night > 0.55) {
+          const mx = w * 0.72, my = h * 0.16;
+          const mHalo = ctx.createRadialGradient(mx, my, 10, mx, my, 95);
+          mHalo.addColorStop(0, `rgba(220, 236, 255, ${(night * 0.32).toFixed(2)})`);
+          mHalo.addColorStop(1, 'rgba(220, 236, 255, 0)');
+          ctx.fillStyle = mHalo;
+          ctx.beginPath();
+          ctx.arc(mx, my, 95, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.translate(mx, my);
+          ctx.rotate(-0.42);
+          ctx.fillStyle = `rgba(255, 248, 224, ${(night * 0.95).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, 20, 0.25 * Math.PI, 1.75 * Math.PI, false);
+          ctx.quadraticCurveTo(-5, 0, 20 * Math.cos(0.25 * Math.PI), 20 * Math.sin(0.25 * Math.PI));
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 8. Velvety Chimney Smoke (visible in both Day & Moonlit Night!)
+      for (let i = 0; i < this.smoke.length; i++) {
+        const sm = this.smoke[i];
+        const a = Math.max(0, sm.alpha * (night > 0.5 ? 0.45 : 0.75));
+        const grad = ctx.createRadialGradient(sm.x, sm.y, 0.5, sm.x, sm.y, sm.r * 1.6);
+        grad.addColorStop(0, night > 0.5 ? `rgba(195, 212, 236, ${a.toFixed(3)})` : `rgba(248, 250, 254, ${a.toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(242, 245, 250, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.r * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 9. Precision-Aligned Warm Glowing Farmhouse Windows at Dusk & Night!
+      const lampStrength = Math.max(night * 0.95, grade.dusk * 0.72);
+      if (lampStrength > 0.08) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < WINDOWS.length; i++) {
+          const win = WINDOWS[i];
+          const wx = rect.dx + win.rx * rect.dw;
+          const wy = rect.dy + win.ry * rect.dh;
+          const wr = win.r * rect.dw;
+          const flicker = 0.94 + 0.06 * Math.sin(this.time * 3.1 + i * 1.7);
+
+          const glow = ctx.createRadialGradient(wx, wy, 1, wx, wy, wr);
+          glow.addColorStop(0, `rgba(255, 232, 145, ${(lampStrength * 0.85 * flicker).toFixed(3)})`);
+          glow.addColorStop(0.35, `rgba(255, 185, 82, ${(lampStrength * 0.42 * flicker).toFixed(3)})`);
+          glow.addColorStop(1, 'rgba(255, 160, 60, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(wx, wy, wr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 10. Pollen & Butterflies (day) / Glowing Fireflies (night)
+      if (night < 0.48) {
+        ctx.save();
+        for (let i = 0; i < this.pollen.length; i++) {
+          const p = this.pollen[i];
+          const a = (0.28 + 0.35 * Math.sin(p.phase)) * (1 - night);
+          ctx.fillStyle = `rgba(255, 248, 208, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let i = 0; i < this.butterflies.length; i++) {
+          const b = this.butterflies[i];
+          const wing = Math.abs(Math.sin(b.phase)) * 4.5 + 1.2;
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.ellipse(b.x - 2, b.y, wing, 2.8, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(b.x + 2, b.y, wing, 2.8, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let i = 0; i < this.fireflies.length; i++) {
+          const f = this.fireflies[i];
+          const pulse = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(f.phase));
+          const a = pulse * night;
+          const grad = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, 13);
+          grad.addColorStop(0, `rgba(255, 250, 175, ${a.toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(205, 255, 110, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, 13, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 11. Weather Overlays
+      if (this.weather === 'rain') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(220, 238, 255, 0.36)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        for (let i = 0; i < this.raindrops.length; i++) {
+          const r = this.raindrops[i];
+          ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + 4, r.y + r.len);
+        }
+        ctx.stroke();
+        ctx.restore();
+      } else if (this.weather === 'petals') {
+        ctx.save();
+        ctx.fillStyle = night > 0.5 ? 'rgba(225, 200, 234, 0.65)' : 'rgba(255, 212, 230, 0.9)';
+        for (let i = 0; i < this.petals.length; i++) {
+          const p = this.petals[i];
+          ctx.save();
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // 12. Click Sparkles & Vignette
+      ctx.save();
+      for (let i = 0; i < this.sparkles.length; i++) {
+        const sp = this.sparkles[i];
+        ctx.globalAlpha = Math.max(0, sp.alpha);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const vig = ctx.createRadialGradient(
+        w * 0.5, h * 0.48, Math.min(w, h) * 0.38,
+        w * 0.5, h * 0.5, Math.max(w, h) * 0.78
+      );
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(1, `rgba(6, 12, 22, ${grade.vignette.toFixed(2)})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
     }
   }
 
