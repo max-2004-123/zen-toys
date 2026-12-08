@@ -2,7 +2,7 @@
 
 - **作品集入口**：[`https://max-2004-123.github.io/zen-toys/`](https://max-2004-123.github.io/zen-toys/)
 
-免建置、打開瀏覽器就能直接玩的十個互動視覺與聲音體驗：
+免建置、打開瀏覽器就能直接玩的十一個互動視覺與聲音體驗：
 
 ## 1. Aetherium — 互動生態箱（Boids 群體模擬）
 - **入口**：`aetherium/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/aetherium/`](https://max-2004-123.github.io/zen-toys/aetherium/)）
@@ -74,6 +74,13 @@
   - 動態桌布風格的自然日夜循環（自動／清晨／晴日／黃昏／靜夜）與三種天氣（晴朗／細雨／飄花）
   - 轉動風車、亮燈與冒炊煙的紅瓦小木屋、隨風搖曳成長的麥田與花草、自主散步打盹的小羊、小雞與橘貓
   - 支援桌布大時鐘（`T`）、輕點寵物互動、滑動吹起微風麥浪與鄉村鳥鳴／夜蟲／微風 Web Audio 音場
+
+## 11. Diorama — 浮空 3D 微縮小農場（Floating 3D Miniature Farm）
+- **入口**：`mini-diorama/index.html`（GitHub Pages：[`https://max-2004-123.github.io/zen-toys/mini-diorama/`](https://max-2004-123.github.io/zen-toys/mini-diorama/)）
+- **特色**：
+  - Three.js 打造的浮空剖面 3D 微縮農場島，具真實柔和陰影與 360° 自由旋轉／縮放（`OrbitControls`）
+  - 紅瓦木屋＋炊煙、轉動 3D 風車、懸崖瀑布與小鴨池塘、南瓜麥田與可點擊彈跳的自主 3D 小羊
+  - 支援三種季節切換（**盛夏**／**秋楓**／**冬雪**飄雪）與四種時段光影（**清晨**／**晴日**／**黃昏**／**靜夜**點燈＋螢火蟲）
 
 ## 本機執行
 直接雙擊任一 `index.html`，或在專案目錄啟動靜態伺服器：

@@ -171,6 +171,11 @@ html, body {
   box-shadow: 0 24px 60px rgba(120, 195, 110, 0.24);
 }
 
+.card-diorama:hover {
+  border-color: rgba(110, 215, 245, 0.65);
+  box-shadow: 0 24px 60px rgba(70, 196, 223, 0.25);
+}
+
 /* Preview Art Banners */
 .card-preview {
   position: relative;
@@ -572,6 +577,109 @@ html, body {
   border-left: 23px solid transparent;
   border-right: 23px solid transparent;
   border-bottom: 19px solid #c9503d;
+}
+
+/* 11. Diorama 3D Floating Island Preview */
+.preview-diorama {
+  background: radial-gradient(circle at 50% 35%, #a8dcf8 0%, #5ea6dc 100%);
+}
+
+.diorama-cloud {
+  position: absolute;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 10px rgba(30, 80, 130, 0.14);
+}
+
+.diorama-cloud.c1 { width: 42px; top: 24px; left: 26px; animation: driftSlow 7s ease-in-out infinite alternate; }
+.diorama-cloud.c2 { width: 34px; top: 38px; right: 44px; animation: driftSlow 9s ease-in-out infinite alternate-reverse; }
+
+.diorama-island {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 118px;
+  height: 76px;
+  transform: translate(-50%, -50%);
+  animation: dioramaBob 3.6s ease-in-out infinite;
+}
+
+.diorama-grass {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 118px;
+  height: 16px;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #86cf62, #63aa46);
+  box-shadow: 0 3px 0 #4d8a35;
+}
+
+.diorama-dirt {
+  position: absolute;
+  left: 5px;
+  top: 34px;
+  width: 108px;
+  height: 14px;
+  background: #875938;
+}
+
+.diorama-rock {
+  position: absolute;
+  left: 14px;
+  top: 48px;
+  width: 0;
+  height: 0;
+  border-left: 45px solid transparent;
+  border-right: 45px solid transparent;
+  border-top: 26px solid #5f6672;
+}
+
+.diorama-waterfall {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  width: 14px;
+  height: 56px;
+  border-radius: 3px 3px 6px 6px;
+  background: linear-gradient(180deg, #46d1ec, rgba(175, 244, 255, 0.55));
+}
+
+.diorama-house {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 28px;
+  height: 20px;
+  background: #faf2e1;
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.diorama-house::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: -15px;
+  border-left: 19px solid transparent;
+  border-right: 19px solid transparent;
+  border-bottom: 16px solid #c8523e;
+}
+
+.diorama-tree {
+  position: absolute;
+  left: 60px;
+  top: -4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4ea24d;
+  box-shadow: inset -4px -4px 0 rgba(0, 0, 0, 0.14);
+}
+
+@keyframes dioramaBob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+  50% { transform: translate(-50%, -50%) translateY(-6px); }
 }
 
 @keyframes driftSlow {

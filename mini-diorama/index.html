@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diorama — 浮空 3D 微縮小農場</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-mount"></div>
+
+  <!-- Top Left Header -->
+  <header class="hud-header ui-element">
+    <a class="back-portal" href="../" title="返回 Zen Toys 作品集入口">← 入口</a>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Diorama</h1>
+        <p class="subtitle" id="diorama-subtitle">晴日盛夏 · 浮空 3D 微縮小農場</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Right Controls -->
+  <div class="hud-top-right ui-element">
+    <div class="pill-switcher" role="group" aria-label="季節切換">
+      <button class="pill-btn active" data-season="summer">盛夏</button>
+      <button class="pill-btn" data-season="autumn">秋楓</button>
+      <button class="pill-btn" data-season="winter">冬雪</button>
+    </div>
+
+    <div class="pill-switcher" role="group" aria-label="時段切換">
+      <button class="pill-btn" data-time="dawn">清晨</button>
+      <button class="pill-btn active" data-time="day">晴日</button>
+      <button class="pill-btn" data-time="dusk">黃昏</button>
+      <button class="pill-btn" data-time="night">靜夜</button>
+    </div>
+
+    <button class="icon-btn active" id="btn-spin" title="開關展示台自動旋轉 (R)" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+        <path d="M21 3v5h-5"></path>
+      </svg>
+    </button>
+
+    <button class="icon-btn" id="btn-zen" title="純享展示模式：隱藏介面 (H)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Bottom Hint -->
+  <div class="hint-pill ui-element" id="hint-pill">
+    左鍵拖曳 360° 旋轉視角 · 滾輪縮放 · 點擊 3D 小羊互動 · <code>R</code> 自動展示旋轉 · <code>H</code> 純享模式
+  </div>
+
+  <!-- Zen Restore -->
+  <button class="zen-restore hidden" id="btn-zen-restore">
+    按 H 或點此顯示介面
+  </button>
+
+  <script type="module" src="diorama.js"></script>
+</body>
+</html>
