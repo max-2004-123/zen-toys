@@ -89,6 +89,10 @@
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    engine.setParallax(
+      (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2,
+      (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2
+    );
     if (lastX !== null) {
       const dx = e.clientX - lastX;
       if (Math.abs(dx) > 2) {

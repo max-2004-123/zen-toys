@@ -33,8 +33,6 @@ html, body {
   height: 100%;
   display: block;
   cursor: pointer;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 
 .ui-element {
