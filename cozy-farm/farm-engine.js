@@ -137,128 +137,128 @@
     }
 
     // =========================================================================
-    // 1. SCULPTED ANIME CUMULUS CLOUD SPRITES (Ruffled Edges + Internal Volume Shadows)
+    // 1. SOLID BILLOWING ANIME CUMULUS CLOUDS (Filled Core + Ruffled Cauliflower Towers + Cel Shadows)
     // =========================================================================
     buildCloudSprites() {
       const rand = mulberry32(77123);
       const w = this.width;
       const h = this.height;
       const specs = [
-        { x: w * 0.04, y: h * 0.14, cw: w * 0.28, ch: h * 0.24, speed: 2.8 },
-        { x: w * 0.28, y: h * 0.04, cw: w * 0.36, ch: h * 0.34, speed: 3.4 }, // Grand towering central cumulus
-        { x: w * 0.68, y: h * 0.10, cw: w * 0.34, ch: h * 0.28, speed: 3.1 }, // Right towering cumulus
-        { x: w * 0.50, y: h * 0.21, cw: w * 0.24, ch: h * 0.17, speed: 4.2 }
+        { x: -w * 0.03, y: h * 0.14, cw: w * 0.31, ch: h * 0.25, speed: 2.6, seed: 501 },
+        { x: w * 0.25,  y: h * 0.03, cw: w * 0.40, ch: h * 0.36, speed: 3.1, seed: 502 },
+        { x: w * 0.67,  y: h * 0.08, cw: w * 0.37, ch: h * 0.31, speed: 2.9, seed: 503 },
+        { x: w * 0.49,  y: h * 0.19, cw: w * 0.27, ch: h * 0.19, speed: 3.8, seed: 504 }
       ];
 
-      this.cloudSprites = specs.map((sp, idx) => {
+      this.cloudSprites = specs.map((sp) => {
         const c = document.createElement('canvas');
         const cw = Math.ceil(sp.cw);
         const ch = Math.ceil(sp.ch);
         c.width = cw;
         c.height = ch;
         const g = c.getContext('2d');
-        const r = mulberry32(5000 + idx * 137);
+        const r = mulberry32(sp.seed);
 
-        // Build ruffled cauliflower cloud polygon (NO smooth circles!)
-        const pts = [];
-        const topSteps = 44;
-        const baseY = ch * 0.84;
+        const baseY = ch * 0.88;
+        const puffs = [];
 
-        for (let i = 0; i <= topSteps; i++) {
-          const t = i / topSteps; // 0..1 left to right
-          const arch = Math.sin(t * Math.PI);
-          // Multi-frequency billowing towers
-          const billow =
-            Math.pow(arch, 0.72) * (ch * 0.56) +
-            Math.sin(t * Math.PI * 5 + idx) * (ch * 0.10) * arch +
-            Math.sin(t * Math.PI * 11 + idx * 2) * (ch * 0.045) * arch +
-            Math.sin(t * Math.PI * 23) * (ch * 0.022) * arch;
-          const x = cw * (0.04 + t * 0.92) + (r() - 0.5) * 4;
-          const y = baseY - billow + (r() - 0.5) * 3;
-          pts.push({ x, y });
-        }
-        // Flat gently undulating cloud bottom
-        for (let i = 16; i >= 0; i--) {
-          const t = i / 16;
-          const x = cw * (0.04 + t * 0.92);
-          const y = baseY + Math.sin(t * Math.PI * 6 + idx) * 3.5 + (r() - 0.5) * 2.5;
-          pts.push({ x, y });
+        // Dense overlapping billowing cauliflower puffs filling the ENTIRE cloud volume from baseY to crest!
+        for (let layer = 0; layer < 3; layer++) {
+          const count = layer === 0 ? 12 : layer === 1 ? 18 : 26;
+          for (let i = 0; i < count; i++) {
+            const t = (i + 0.3 + r() * 0.4) / count;
+            const arch = Math.pow(Math.sin(clamp(t, 0.02, 0.98) * Math.PI), 0.75);
+            const maxH = ch * (0.64 * arch + 0.10);
+            const yFrac = layer === 0 ? 0.28 + r() * 0.25 : layer === 1 ? 0.55 + r() * 0.30 : 0.78 + r() * 0.24;
+            const px = cw * (0.07 + t * 0.86);
+            const py = baseY - maxH * yFrac;
+            const rad = (layer === 0 ? ch * 0.17 : layer === 1 ? ch * 0.12 : ch * 0.075) * (0.72 + r() * 0.45);
+            puffs.push({ x: px, y: py, r: rad });
+          }
         }
 
-        const traceCloud = () => {
+        // Solidify the cloud silhouette onto a mask path (puffs + solid lower belly polygon so ZERO gaps!)
+        const drawSolidCloud = (dx, dy, scaleR) => {
           g.beginPath();
-          g.moveTo(pts[0].x, pts[0].y);
-          for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+          // Solid belly connecting left-to-right along baseY
+          g.moveTo(cw * 0.06 + dx, baseY + dy);
+          g.quadraticCurveTo(cw * 0.5 + dx, baseY - ch * 0.36 + dy, cw * 0.94 + dx, baseY + dy);
           g.closePath();
+          g.fill();
+
+          g.beginPath();
+          for (let i = 0; i < puffs.length; i++) {
+            const p = puffs[i];
+            const rad = p.r * scaleR;
+            g.moveTo(p.x + dx + rad, p.y + dy);
+            g.arc(p.x + dx, p.y + dy, rad, 0, Math.PI * 2);
+          }
+          g.fill();
         };
 
-        // Base fill: pure sunlit white
-        traceCloud();
-        g.fillStyle = '#ffffff';
-        g.fill();
+        // Pass 1: Cool slate-blue lower/right shadow silhouette
+        g.fillStyle = '#9dbad4';
+        drawSolidCloud(3, 4, 1.0);
 
-        // Clip inside silhouette to paint rich internal volumetric cel-shadow pockets!
-        g.save();
-        traceCloud();
-        g.clip();
-
-        // Soft warm cream mid-volume on right/lower slopes
-        g.fillStyle = '#edf3f8';
-        for (let i = 0; i < 18; i++) {
-          const px = cw * (0.12 + r() * 0.78);
-          const py = ch * (0.34 + r() * 0.46);
-          this.drawRuffledLobe(g, px, py, cw * (0.06 + r() * 0.09), ch * (0.05 + r() * 0.07), r);
-        }
-
-        // Cool periwinkle-blue internal shadow pockets (classic Makoto Shinkai / Ghibli cloud volume!)
+        // Pass 2: Soft periwinkle mid-shadow volume
         g.fillStyle = '#c8dceb';
-        for (let i = 0; i < 16; i++) {
-          const px = cw * (0.10 + r() * 0.80);
-          const py = ch * (0.50 + r() * 0.34);
-          this.drawRuffledLobe(g, px, py, cw * (0.05 + r() * 0.09), ch * (0.04 + r() * 0.06), r);
-        }
+        drawSolidCloud(1, 1, 0.96);
 
-        // Deep slate-blue underside shadow band
-        g.fillStyle = '#9dbbd4';
+        // Pass 3: Pale warm ivory body
+        g.fillStyle = '#eef4f8';
+        drawSolidCloud(-1, -1, 0.93);
+
+        // Pass 4: Pure sunlit white upper-left cauliflower crowns & internal billowing highlights
+        g.fillStyle = '#ffffff';
         g.beginPath();
-        g.moveTo(0, ch);
-        for (let x = 0; x <= cw; x += 12) {
-          const y = baseY - 12 + Math.sin(x * 0.05 + idx) * 6 + (r() - 0.5) * 4;
-          g.lineTo(x, y);
+        for (let i = 0; i < puffs.length; i++) {
+          const p = puffs[i];
+          if (p.y > baseY - ch * 0.16) continue;
+          const rad = p.r * 0.84;
+          g.moveTo(p.x - 3 + rad, p.y - 3);
+          g.arc(p.x - 3, p.y - 3, rad, 0, Math.PI * 2);
         }
-        g.lineTo(cw, ch);
-        g.closePath();
         g.fill();
 
-        // Re-stamp crisp bright white sunlit billow crests on upper-left faces
-        g.fillStyle = '#ffffff';
-        for (let i = 0; i < 10; i++) {
-          const px = cw * (0.16 + r() * 0.62);
-          const py = ch * (0.26 + r() * 0.28);
-          this.drawRuffledLobe(g, px, py, cw * (0.04 + r() * 0.06), ch * (0.03 + r() * 0.05), r);
+        // Subtle internal cel-shadow pockets tucked inside the middle of the cloud
+        g.save();
+        g.globalCompositeOperation = 'source-atop';
+        g.fillStyle = 'rgba(155, 184, 212, 0.42)';
+        for (let i = 0; i < 8; i++) {
+          const px = cw * (0.20 + r() * 0.62);
+          const py = baseY - ch * (0.14 + r() * 0.24);
+          this.drawRuffledLobe(g, px, py, cw * (0.05 + r() * 0.06), ch * (0.04 + r() * 0.05), r);
         }
+        // Clean flat-ish lower shadow rim
+        g.fillStyle = 'rgba(142, 174, 204, 0.52)';
+        g.fillRect(0, baseY - 7, cw, 16);
+        g.restore();
 
+        // Trim flat misty underside cleanly
+        g.save();
+        g.globalCompositeOperation = 'destination-out';
+        g.fillRect(0, baseY + 2, cw, ch - baseY);
         g.restore();
 
         return { canvas: c, x: sp.x, y: sp.y, cw, ch, speed: sp.speed };
       });
 
-      // Irregular tapered horizontal wispy cirrus cloud streaks (NOT capsules!)
+      // Delicate flat-bottomed wispy cloud streaks in upper azure sky
       this.wisps = [];
-      for (let i = 0; i < 12; i++) {
-        const len = 65 + rand() * 140;
+      for (let i = 0; i < 14; i++) {
+        const len = 55 + rand() * 135;
         const pts = [];
-        for (let s = 0; s <= 12; s++) {
-          const f = s / 12;
-          const bump = Math.sin(f * Math.PI) * (4 + rand() * 6);
+        for (let s = 0; s <= 14; s++) {
+          const f = s / 14;
+          const bump = Math.sin(f * Math.PI) * (3 + rand() * 5.5);
           pts.push({ x: f * len, y: -bump });
         }
         this.wisps.push({
           x: rand() * w,
-          y: h * (0.07 + rand() * 0.22),
+          y: h * (0.06 + rand() * 0.25),
           len,
           pts,
-          speed: 3.2 + rand() * 4.2
+          speed: 3.0 + rand() * 4.0
         });
       }
     }
@@ -380,12 +380,12 @@
       this.windowLights = [];
       this.chimneyPoints = [];
 
-      // 4a. Faceted Blue-Green Mountain Range with Sunlit & Shadowed Ridge Planes!
+      // 4a. Organic Rolling Blue-Green Mountain Range with Curved Valley Shadows (NO vertical stripes!)
       const mtnPts = [];
-      for (let x = 0; x <= w; x += 16) {
+      for (let x = 0; x <= w; x += 14) {
         const rx = x / w;
-        const y = h * (0.44 - (rx > 0.36 ? Math.sin((rx - 0.36) * Math.PI * 1.48) * 0.058 : 0))
-          + Math.sin(rx * 18 + 0.8) * 9 + Math.cos(rx * 39) * 4;
+        const y = h * (0.445 - (rx > 0.36 ? Math.sin((rx - 0.36) * Math.PI * 1.48) * 0.062 : 0))
+          + Math.sin(rx * 16 + 0.6) * 10 + Math.cos(rx * 33) * 4;
         mtnPts.push({ x, y });
       }
 
@@ -395,66 +395,89 @@
       mtnPts.forEach((p) => ctx.lineTo(p.x, p.y));
       ctx.lineTo(w, h);
       ctx.closePath();
-      ctx.fillStyle = '#4c7c71';
+      const mtnGrad = ctx.createLinearGradient(0, h * 0.37, 0, h * 0.52);
+      mtnGrad.addColorStop(0, '#538478');
+      mtnGrad.addColorStop(1, '#3b665d');
+      ctx.fillStyle = mtnGrad;
       ctx.fill();
 
-      // Clip to mountain & paint directional shadowed right-facing facets!
+      // Organic sweeping mountain ridge shadow folds
       ctx.clip();
-      ctx.fillStyle = '#365f58';
-      for (let i = 1; i < mtnPts.length - 1; i++) {
-        if (mtnPts[i + 1].y > mtnPts[i].y) {
-          ctx.beginPath();
-          ctx.moveTo(mtnPts[i].x, mtnPts[i].y);
-          ctx.lineTo(mtnPts[i + 1].x, mtnPts[i + 1].y);
-          ctx.lineTo(mtnPts[i + 1].x + 28, h * 0.56);
-          ctx.lineTo(mtnPts[i].x + 14, h * 0.56);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
+      ctx.fillStyle = 'rgba(34, 62, 58, 0.52)';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.48, h * 0.40);
+      ctx.quadraticCurveTo(w * 0.58, h * 0.44, w * 0.66, h * 0.50);
+      ctx.lineTo(w * 0.44, h * 0.52);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(w * 0.74, h * 0.385);
+      ctx.quadraticCurveTo(w * 0.84, h * 0.43, w * 0.94, h * 0.49);
+      ctx.lineTo(w * 0.70, h * 0.52);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
 
-      // 4b. Rolling Olive-Green Mid Hills with Organic Sunlit/Shaded Contours
+      // 4b. Rolling Olive-Green Mid Hills with Undulating Golden Pasture Patches (NO straight horizon line!)
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(0, h);
       for (let x = 0; x <= w; x += 14) {
         const rx = x / w;
-        const y = h * 0.468 + Math.sin(rx * 11 + 2.6) * 14 + Math.cos(rx * 25) * 4;
+        const y = h * 0.468 + Math.sin(rx * 10 + 2.5) * 14 + Math.cos(rx * 22) * 4;
         ctx.lineTo(x, y);
       }
       ctx.lineTo(w, h);
       ctx.closePath();
-      const hillGrad = ctx.createLinearGradient(0, h * 0.43, 0, h * 0.55);
-      hillGrad.addColorStop(0, '#a3bc5e');
-      hillGrad.addColorStop(1, '#79994a');
+      const hillGrad = ctx.createLinearGradient(0, h * 0.43, 0, h * 0.56);
+      hillGrad.addColorStop(0, '#a6bf62');
+      hillGrad.addColorStop(1, '#7c9c4c');
       ctx.fillStyle = hillGrad;
       ctx.fill();
 
       // Organic shaded valley folds
-      ctx.fillStyle = 'rgba(66, 92, 42, 0.34)';
+      ctx.fillStyle = 'rgba(70, 96, 44, 0.34)';
       ctx.beginPath();
-      ctx.moveTo(w * 0.56, h * 0.465);
-      ctx.quadraticCurveTo(w * 0.66, h * 0.485, w * 0.78, h * 0.51);
-      ctx.lineTo(w * 0.50, h * 0.515);
+      ctx.moveTo(w * 0.54, h * 0.462);
+      ctx.quadraticCurveTo(w * 0.66, h * 0.485, w * 0.79, h * 0.515);
+      ctx.lineTo(w * 0.48, h * 0.525);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
 
-      // Distant valley floor with organic golden & green field patchwork
-      const valleyGrad = ctx.createLinearGradient(0, h * 0.51, 0, h * 0.88);
-      valleyGrad.addColorStop(0, '#e2c574');
-      valleyGrad.addColorStop(0.14, '#c7b862');
-      valleyGrad.addColorStop(0.28, '#8fa852');
-      valleyGrad.addColorStop(0.62, '#7d9b4a');
+      // Undulating Golden Plains & Lush Valley Floor (organic curved boundary!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.518);
+      for (let x = 0; x <= w; x += 20) {
+        const rx = x / w;
+        const y = h * 0.514 + Math.sin(rx * 8 + 0.5) * 7 + Math.cos(rx * 19) * 3;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const valleyGrad = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.88);
+      valleyGrad.addColorStop(0, '#e3c776');
+      valleyGrad.addColorStop(0.11, '#c8b862');
+      valleyGrad.addColorStop(0.24, '#8fa852');
+      valleyGrad.addColorStop(0.62, '#7c9a49');
       valleyGrad.addColorStop(0.82, '#cfa452');
       valleyGrad.addColorStop(1, '#a8782d');
       ctx.fillStyle = valleyGrad;
-      ctx.fillRect(0, h * 0.515, w, h * 0.485);
+      ctx.fill();
+      ctx.restore();
 
-      ctx.fillStyle = 'rgba(235, 202, 114, 0.72)';
-      ctx.fillRect(0, h * 0.515, w * 0.42, h * 0.032);
-      ctx.fillRect(w * 0.58, h * 0.512, w * 0.42, h * 0.034);
+      // Distant miniature hedgerow dots along the far sunlit plain
+      ctx.fillStyle = 'rgba(62, 90, 44, 0.55)';
+      for (let i = 0; i < 36; i++) {
+        const hx = w * (0.04 + rand() * 0.92);
+        const hy = h * (0.512 + Math.sin((hx / w) * 8 + 0.5) * 0.008 + rand() * 0.015);
+        ctx.beginPath();
+        ctx.ellipse(hx, hy, 4 + rand() * 8, 2 + rand() * 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // Subtle dappled sunlit grass patches across midground
       ctx.fillStyle = 'rgba(182, 198, 92, 0.25)';
@@ -497,9 +520,10 @@
       this.drawRanchFence(ctx, w * 0.055, h * 0.678, w * 0.305, h * 0.674, 1.12);
       this.drawSteelWindpumpTower(ctx, w * 0.161, h * 0.682, h * 0.372);
 
-      // 3b. Hero Right 3/4 Oblique Perspective White Farmhouse + Backing Trees!
-      this.drawStippledOakTree(ctx, w * 0.855, h * 0.645, 0.94, 108, false);
-      this.drawStippledOakTree(ctx, w * 0.76, h * 0.645, 0.68, 109, true);
+      // 3b. Hero Right 3/4 Oblique Perspective White Farmhouse + Backing Trees + Paddock Fence!
+      this.drawStippledOakTree(ctx, w * 0.855, h * 0.645, 1.05, 108, false);
+      this.drawStippledOakTree(ctx, w * 0.758, h * 0.648, 0.74, 109, true);
+      this.drawRanchFence(ctx, w * 0.694, h * 0.738, w * 0.772, h * 0.752, 0.92);
       this.drawAngledRightHouse(ctx, w * 0.835, h * 0.758, 1.15);
 
       // Deep rich golden-ochre wheat bed base
@@ -513,14 +537,14 @@
       const wheatBase = ctx.createLinearGradient(0, h * 0.73, 0, h);
       wheatBase.addColorStop(0, '#d8aa4e');
       wheatBase.addColorStop(0.38, '#b4802a');
-      wheatBase.addColorStop(1, '#754e16');
+      wheatBase.addColorStop(1, '#6e4712');
       ctx.fillStyle = wheatBase;
       ctx.fill();
       ctx.restore();
 
-      // Framing Detailed Branching Oak Trees (Far Left & Far Right)
-      this.drawStippledOakTree(ctx, w * 0.048, h * 0.72, 1.54, 201, true);
-      this.drawStippledOakTree(ctx, w * 0.972, h * 0.865, 1.62, 202, true);
+      // Tall Hero Framing Oak Trees reaching high into the sky (just like reference!)
+      this.drawStippledOakTree(ctx, w * 0.042, h * 0.725, 2.15, 201, true);
+      this.drawStippledOakTree(ctx, w * 0.972, h * 0.875, 2.05, 202, true);
 
       // 2b. Spiky Blue-Green Juniper Bushes (NO round blobs!)
       this.drawSpikyJuniperBush(ctx, w * 0.055, h * 0.765, w * 0.095, h * 0.068, 301);
